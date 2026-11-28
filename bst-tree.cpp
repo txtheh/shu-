@@ -1,0 +1,136 @@
+
+#include <iostream>
+
+class BST {
+private:
+    struct Node {
+        int value;
+        Node* left;
+        Node* right;
+
+        Node(int value) {
+            this->value = value;
+            left = nullptr;
+            right = nullptr;
+        }
+    };
+
+    Node* root;
+
+    Node* insert(Node* node, int value) {
+        if (node == nullptr) {
+            return new Node(value);
+        }
+
+        if (value < node->value) {
+            node->left = insert(node->left, value);
+        } else if (value > node->value) {
+            node->right = insert(node->right, value);
+        }
+
+        return node;
+    }
+
+    Node* findMin(Node* node) {
+        while (node->left != nullptr) {
+            node = node->left;
+        }
+
+        return node;
+    }
+
+    Node* erase(Node* node, int value) {
+        if (node == nullptr) {
+            return nullptr;
+        }
+
+        if (value < node->value) {
+            node->left = erase(node->left, value);
+        } else if (value > node->value) {
+            node->right = erase(node->right, value);
+        } else {
+            if (node->left == nullptr) {
+                Node* temp = node->right;
+                delete node;
+                return temp;
+            }
+
+            if (node->right == nullptr) {
+                Node* temp = node->left;
+                delete node;
+                return temp;
+            }
+
+            Node* temp = findMin(node->right);
+            node->value = temp->value;
+            node->right = erase(node->right, temp->value);
+        }
+
+        return node;
+    }
+
+    bool find(Node* node, int value) const {
+        if (node == nullptr) {
+            return false;
+        }
+
+        if (value == node->value) {
+            return true;
+        }
+
+        if (value < node->value) {
+            return find(node->left, value);
+        }
+
+        return find(node->right, value);
+    }
+
+    void printInOrder(Node* node) const {
+        if (node == nullptr) {
+            return;
+        }
+
+        printInOrder(node->left);
+        std::cout << node->value << ' ';
+        printInOrder(node->right);
+    }
+
+    void clear(Node* node) {
+        if (node == nullptr) {
+            return;
+        }
+
+        clear(node->left);
+        clear(node->right);
+        delete node;
+    }
+
+public:
+    BST() {
+        root = nullptr;
+    }
+
+    ~BST() {
+        clear(root);
+    }
+
+    BST(const BST&) = delete;
+    BST& operator=(const BST&) = delete;
+
+    void insert(int value) {
+        root = insert(root, value);
+    }
+
+    void erase(int value) {
+        root = erase(root, value);
+    }
+
+    bool find(int value) const {
+        return find(root, value);
+    }
+
+    void printInOrder() const {
+        printInOrder(root);
+        std::cout << '\n';
+    }
+};
