@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
-import type { WheelEvent } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 
 type TreeName = 'BST' | 'AVL' | 'Treap'
@@ -48,8 +47,33 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
   tree: TreeName
   zoom: number
   onSelect: (value: number) => void
-  onWheel: (event: WheelEvent<HTMLDivElement>) => void
+  onWheel: (direction: number) => void
 }) {
+  const canvasRef = useRef<HTMLDivElement | null>(null)
+  const wheelCallback = useRef(onWheel)
+
+  useEffect(() => {
+    wheelCallback.current = onWheel
+  }, [onWheel])
+
+  useEffect(() => {
+    const element = canvasRef.current
+    if (!element) return
+
+    const handleNativeWheel = (event: globalThis.WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return
+
+      event.preventDefault()
+      wheelCallback.current(event.deltaY < 0 ? -1 : 1)
+    }
+
+    element.addEventListener('wheel', handleNativeWheel, { passive: false })
+
+    return () => {
+      element.removeEventListener('wheel', handleNativeWheel)
+    }
+  }, [])
+
   const layout = useMemo(() => {
     const ordered: TreeNode[] = []
     const collect = (node: TreeNode | null) => {
@@ -112,12 +136,7 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
   return (
     <div
       className="canvas-scroll"
-      onWheel={onWheel}
-      ref={element => {
-        if (element && element.scrollTop !== 0) {
-          element.scrollTop = 0
-        }
-      }}
+      ref={canvasRef}
       style={{ height: `${Math.max(550, layout.height * zoom)}px` }}
     >
       <div
@@ -303,13 +322,8 @@ function App() {
     setZoom(Math.min(2.5, Math.max(0.4, Number(value.toFixed(2)))))
   }
 
-  const handleWheel = (event: WheelEvent<HTMLDivElement>) => {
-    if (!event.ctrlKey && !event.metaKey) {
-      return
-    }
-
-    event.preventDefault()
-    changeZoom(zoom * (event.deltaY < 0 ? 1.1 : 0.9))
+  const handleWheel = (direction: number) => {
+    changeZoom(zoom * (direction < 0 ? 1.1 : 0.9))
   }
 
   const activeTreeName = activeTree === 'BST' ? 'Binary Search Tree' : activeTree === 'AVL' ? 'AVL Tree' : 'Treap'
