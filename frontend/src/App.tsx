@@ -62,7 +62,8 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
 
     const width = Math.max(1000, (ordered.length + 1) * 100)
     const heightInfo = getStats(root)
-    const height = Math.max(450, heightInfo.height * 108 + 115)
+    const topPadding = 160
+    const height = Math.max(550, heightInfo.height * 108 + topPadding + 45)
     const positions = new Map<number, number>()
 
     ordered.forEach((node, index) => {
@@ -81,7 +82,7 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
     const walk = (node: TreeNode | null, depth: number, parent?: { x: number; y: number }) => {
       if (!node) return
       const x = positions.get(node.value) ?? width / 2
-      const y = 70 + depth * 108
+      const y = topPadding + depth * 108
       nodes.push({
         value: node.value,
         x,
@@ -112,7 +113,7 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
     <div
       className="canvas-scroll"
       onWheel={onWheel}
-      style={{ height: `${Math.max(405, layout.height * zoom)}px` }}
+      style={{ height: `${Math.max(550, layout.height * zoom)}px` }}
     >
       <div
         className="tree-zoom-layer"
