@@ -1,6 +1,6 @@
-
 #include <iostream>
 #include <random>
+#include <sstream>
 
 class Treap {
 private:
@@ -111,6 +111,19 @@ private:
         delete node;
     }
 
+    void serialize(Node* node, std::ostringstream& output) const {
+        if (node == nullptr) {
+            output << "null";
+            return;
+        }
+
+        output << "{\"value\":" << node->value << ",\"priority\":" << node->priority << ",\"left\":";
+        serialize(node->left, output);
+        output << ",\"right\":";
+        serialize(node->right, output);
+        output << "}";
+    }
+
 public:
     Treap() : root(nullptr), generator(std::random_device{}()) {}
 
@@ -146,5 +159,16 @@ public:
     void printInOrder() const {
         printInOrder(root);
         std::cout << '\n';
+    }
+
+    void clearTree() {
+        clear(root);
+        root = nullptr;
+    }
+
+    std::string getVisualization() const {
+        std::ostringstream output;
+        serialize(root, output);
+        return output.str();
     }
 };
