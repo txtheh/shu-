@@ -107,7 +107,13 @@ button:focus-visible, input:focus-visible, .tree-node:focus-visible { outline: 2
 .visual-card-header h3, .sequence-heading h3 { margin: 0; color: #eaf1fa; font-size: 12px; font-weight: 650; }
 .visual-card-header p, .sequence-heading p { margin: 4px 0 0; color: #7189a7; font-size: 9px; }
 .canvas-hint { color: #77b99d; font: 8px var(--mono); letter-spacing: .09em; }
-.canvas-wrap { height: 405px; position: relative; overflow: hidden; background: #f5f7fa; }
+.canvas-wrap {
+  min-height: 405px;
+  height: auto;
+  position: relative;
+  overflow: hidden;
+  background: #f5f7fa;
+}
 .canvas-grid { position: absolute; inset: 0; opacity: .52; background-image: radial-gradient(#c8d2df 1px, transparent 1px); background-size: 21px 21px; }
 .tree-svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; }
 .tree-edge { stroke: #9aafc9; stroke-width: 2.2; }
@@ -149,7 +155,7 @@ button:focus-visible, input:focus-visible, .tree-node:focus-visible { outline: 2
   .tree-tabs { gap: 2px; }
   .tree-tab { padding-inline: 9px; }
   .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .canvas-wrap { height: 340px; }
+  .canvas-wrap { min-height: 340px; }
 }
 @media (max-width: 520px) {
   .topbar { height: 60px; padding: 0 15px; }
@@ -161,7 +167,7 @@ button:focus-visible, input:focus-visible, .tree-node:focus-visible { outline: 2
   .workspace { padding: 0 16px 14px; gap: 13px; }
   .tree-title-row { align-items: flex-start; }
   .tree-title-row h2 { font-size: 18px; }
-  .canvas-wrap { height: 270px; }
+  .canvas-wrap { min-height: 270px; }
   .visual-legend { gap: 10px; flex-wrap: wrap; padding: 10px 12px; }
   .zoom-note { display: none !important; }
   .page-footer { padding: 16px; gap: 10px; font-size: 7px; }
@@ -177,17 +183,15 @@ button:focus-visible, input:focus-visible, .tree-node:focus-visible { outline: 2
 .canvas-scroll {
   position: relative;
   width: 100%;
-  height: 100%;
-  max-height: 510px;
-  overflow: auto;
+  min-height: 405px;
+  overflow-x: auto;
+  overflow-y: hidden;
   z-index: 1;
   scrollbar-width: thin;
   scrollbar-color: #8da2bd #e5ebf2;
-  cursor: grab;
 }
-.canvas-scroll:active { cursor: grabbing; }
-.tree-zoom-layer { min-width: 100%; }
-.tree-svg { width: 100%; height: auto; min-height: 100%; display: block; overflow: visible; }
+.tree-zoom-layer { display: block; }
+.tree-svg { display: block; overflow: visible; }
 .node-meta { fill: #486789; text-anchor: middle; font: 8px var(--mono); pointer-events: none; }
 .sync-section { margin: 16px 16px 0; padding: 12px 0 0; border-top: 1px solid rgba(111,151,197,.14); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .sync-section div { display: flex; flex-direction: column; gap: 4px; }
