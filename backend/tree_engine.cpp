@@ -104,7 +104,10 @@ int main() {
         std::string action;
         input >> action;
 
-        if (action == "INSERT") {
+        if (action == "SNAPSHOT") {
+            printState();
+            continue;
+        } else if (action == "INSERT") {
             std::string treeName;
             int value;
             input >> treeName >> value;
