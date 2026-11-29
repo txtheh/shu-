@@ -109,7 +109,11 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
   }
 
   return (
-    <div className="canvas-scroll" onWheel={onWheel}>
+    <div
+      className="canvas-scroll"
+      onWheel={onWheel}
+      style={{ height: `${Math.max(405, layout.height * zoom)}px` }}
+    >
       <div
         className="tree-zoom-layer"
         style={{ width: `${layout.width * zoom}px`, height: `${layout.height * zoom}px` }}
