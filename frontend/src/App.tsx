@@ -62,7 +62,7 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
 
     const width = Math.max(1000, (ordered.length + 1) * 100)
     const heightInfo = getStats(root)
-    const height = Math.max(430, heightInfo.height * 108 + 95)
+    const height = Math.max(450, heightInfo.height * 108 + 115)
     const positions = new Map<number, number>()
 
     ordered.forEach((node, index) => {
@@ -81,7 +81,7 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
     const walk = (node: TreeNode | null, depth: number, parent?: { x: number; y: number }) => {
       if (!node) return
       const x = positions.get(node.value) ?? width / 2
-      const y = 52 + depth * 108
+      const y = 70 + depth * 108
       nodes.push({
         value: node.value,
         x,
@@ -294,6 +294,10 @@ function App() {
   }
 
   const handleWheel = (event: WheelEvent<HTMLDivElement>) => {
+    if (!event.ctrlKey && !event.metaKey) {
+      return
+    }
+
     event.preventDefault()
     changeZoom(zoom * (event.deltaY < 0 ? 1.1 : 0.9))
   }
@@ -438,7 +442,7 @@ function App() {
 
           <section className="visual-card">
             <div className="visual-card-header">
-              <div><h3>Tree visualization</h3><p>Click any node to select it · Scroll to zoom</p></div>
+              <div><h3>Tree visualization</h3><p>Click a node to select it · Scroll to move · Ctrl + scroll to zoom</p></div>
               <div className="zoom-controls">
                 <button disabled={zoom <= 0.4} onClick={() => changeZoom(zoom - 0.1)} aria-label="Zoom out">−</button>
                 <span>{Math.round(zoom * 100)}%</span>
