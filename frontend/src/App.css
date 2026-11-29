@@ -212,3 +212,46 @@ button:focus-visible, input:focus-visible, .tree-node:focus-visible { outline: 2
   .zoom-controls button { width: 25px; height: 24px; }
   .zoom-controls .zoom-reset { padding: 0 6px; }
 }
+
+/* Tree navigation viewport and position sliders */
+.tree-navigation { width: 100%; min-width: 0; }
+.canvas-scroll {
+  width: 100%;
+  height: 520px;
+  min-height: 520px;
+  max-height: 520px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8da2bd #e5ebf2;
+  background: #f5f7fa;
+}
+.tree-zoom-layer { display: block; }
+.tree-svg { display: block; }
+.tree-sliders {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  padding: 12px 18px 14px;
+  background: #10243d;
+  border-top: 1px solid rgba(111,151,197,.22);
+}
+.tree-slider-label {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  color: #9db2cb;
+  font: 9px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.tree-slider-label input {
+  width: 100%;
+  accent-color: #7ea5d2;
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  .canvas-scroll { height: 430px; min-height: 430px; max-height: 430px; }
+  .tree-slider-label { grid-template-columns: 72px minmax(0, 1fr); }
+}
