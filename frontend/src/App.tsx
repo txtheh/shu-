@@ -51,6 +51,8 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
 }) {
   const canvasRef = useRef<HTMLDivElement | null>(null)
   const wheelCallback = useRef(onWheel)
+  const [scrollPosition, setScrollPosition] = useState({ left: 0, top: 0 })
+  const [scrollLimits, setScrollLimits] = useState({ left: 0, top: 0 })
 
   useEffect(() => {
     wheelCallback.current = onWheel
@@ -123,6 +125,25 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
     return { nodes, width, height }
   }, [root])
 
+  useEffect(() => {
+    const element = canvasRef.current
+    if (!element) return
+
+    const updateLimits = () => {
+      setScrollLimits({
+        left: Math.max(0, element.scrollWidth - element.clientWidth),
+        top: Math.max(0, element.scrollHeight - element.clientHeight),
+      })
+      setScrollPosition({ left: element.scrollLeft, top: element.scrollTop })
+    }
+
+    updateLimits()
+    const observer = new ResizeObserver(updateLimits)
+    observer.observe(element)
+
+    return () => observer.disconnect()
+  }, [layout.width, layout.height, zoom])
+
   if (!root) {
     return (
       <div className="empty-tree">
@@ -134,11 +155,19 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
   }
 
   return (
-    <div
-      className="canvas-scroll"
-      ref={canvasRef}
-      style={{ height: `${Math.max(550, layout.height * zoom)}px` }}
-    >
+    <div className="tree-navigation">
+      <div
+        className="canvas-scroll"
+        ref={canvasRef}
+        onScroll={event => {
+          const element = event.currentTarget
+          setScrollPosition({ left: element.scrollLeft, top: element.scrollTop })
+          setScrollLimits({
+            left: Math.max(0, element.scrollWidth - element.clientWidth),
+            top: Math.max(0, element.scrollHeight - element.clientHeight),
+          })
+        }}
+      >
       <div
         className="tree-zoom-layer"
         style={{ width: `${layout.width * zoom}px`, height: `${layout.height * zoom}px` }}
@@ -186,6 +215,43 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
             </g>
           ))}
         </svg>
+      </div>
+      </div>
+      <div className="tree-sliders">
+        <label className="tree-slider-label">
+          <span>Horizontal</span>
+          <input
+            aria-label="Move tree horizontally"
+            type="range"
+            min="0"
+            max={scrollLimits.left}
+            step="1"
+            value={Math.min(scrollPosition.left, scrollLimits.left)}
+            disabled={scrollLimits.left === 0}
+            onChange={event => {
+              const left = Number(event.target.value)
+              if (canvasRef.current) canvasRef.current.scrollLeft = left
+              setScrollPosition(position => ({ ...position, left }))
+            }}
+          />
+        </label>
+        <label className="tree-slider-label">
+          <span>Vertical</span>
+          <input
+            aria-label="Move tree vertically"
+            type="range"
+            min="0"
+            max={scrollLimits.top}
+            step="1"
+            value={Math.min(scrollPosition.top, scrollLimits.top)}
+            disabled={scrollLimits.top === 0}
+            onChange={event => {
+              const top = Number(event.target.value)
+              if (canvasRef.current) canvasRef.current.scrollTop = top
+              setScrollPosition(position => ({ ...position, top }))
+            }}
+          />
+        </label>
       </div>
     </div>
   )
