@@ -121,7 +121,7 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
       walk(node.right, depth + 1, { x, y })
     }
 
-    walk(root)
+    walk(root, 0)
     return { nodes, width, height }
   }, [root])
 
