@@ -113,6 +113,11 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
     <div
       className="canvas-scroll"
       onWheel={onWheel}
+      ref={element => {
+        if (element && element.scrollTop !== 0) {
+          element.scrollTop = 0
+        }
+      }}
       style={{ height: `${Math.max(550, layout.height * zoom)}px` }}
     >
       <div
