@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import type { WheelEvent } from 'react'
 import './App.css'
 
 type TreeName = 'BST' | 'AVL' | 'Treap'
@@ -47,7 +48,7 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
   tree: TreeName
   zoom: number
   onSelect: (value: number) => void
-  onWheel: (event: React.WheelEvent<HTMLDivElement>) => void
+  onWheel: (event: WheelEvent<HTMLDivElement>) => void
 }) {
   const layout = useMemo(() => {
     const ordered: TreeNode[] = []
@@ -288,7 +289,7 @@ function App() {
     setZoom(Math.min(2.5, Math.max(0.4, Number(value.toFixed(2)))))
   }
 
-  const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+  const handleWheel = (event: WheelEvent<HTMLDivElement>) => {
     event.preventDefault()
     changeZoom(zoom * (event.deltaY < 0 ? 1.1 : 0.9))
   }
