@@ -1,40 +1,36 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 
+type TreeName = 'BST' | 'AVL' | 'Treap'
 type TreeNode = {
   value: number
   left: TreeNode | null
   right: TreeNode | null
+  height?: number
+  priority?: number
+}
+type EngineState = {
+  synchronized: boolean
+  trees: Record<TreeName, TreeNode | null>
 }
 
-function insertNode(node: TreeNode | null, value: number): TreeNode {
-  if (!node) return { value, left: null, right: null }
-  if (value < node.value) return { ...node, left: insertNode(node.left, value) }
-  if (value > node.value) return { ...node, right: insertNode(node.right, value) }
-  return node
-}
-
-function findMin(node: TreeNode): TreeNode {
-  let current = node
-  while (current.left) current = current.left
-  return current
-}
-
-function eraseNode(node: TreeNode | null, value: number): TreeNode | null {
-  if (!node) return null
-  if (value < node.value) return { ...node, left: eraseNode(node.left, value) }
-  if (value > node.value) return { ...node, right: eraseNode(node.right, value) }
-  if (!node.left) return node.right
-  if (!node.right) return node.left
-  const successor = findMin(node.right)
-  return { ...node, value: successor.value, right: eraseNode(node.right, successor.value) }
-}
+const treeTabs: { name: string; available: boolean }[] = [
+  { name: 'BST', available: true },
+  { name: 'AVL', available: true },
+  { name: 'Red-Black', available: false },
+  { name: 'Treap', available: true },
+  { name: 'Splay', available: false },
+  { name: 'B-Tree', available: false },
+]
 
 function getStats(node: TreeNode | null): { count: number; height: number } {
   if (!node) return { count: 0, height: 0 }
   const left = getStats(node.left)
   const right = getStats(node.right)
-  return { count: left.count + right.count + 1, height: Math.max(left.height, right.height) + 1 }
+  return {
+    count: left.count + right.count + 1,
+    height: Math.max(left.height, right.height) + 1,
+  }
 }
 
 function collectInOrder(node: TreeNode | null, values: number[] = []): number[] {
@@ -45,29 +41,60 @@ function collectInOrder(node: TreeNode | null, values: number[] = []): number[] 
   return values
 }
 
-function TreeCanvas({ root, selected, onSelect }: {
+function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
   root: TreeNode | null
   selected: number | null
+  tree: TreeName
+  zoom: number
   onSelect: (value: number) => void
+  onWheel: (event: React.WheelEvent<HTMLDivElement>) => void
 }) {
-  const nodes = useMemo(() => {
-    const result: { value: number; x: number; y: number; parentX?: number; parentY?: number }[] = []
-    const walk = (
-      node: TreeNode | null,
-      depth: number,
-      min: number,
-      max: number,
-      parent?: { x: number; y: number },
-    ) => {
+  const layout = useMemo(() => {
+    const ordered: TreeNode[] = []
+    const collect = (node: TreeNode | null) => {
       if (!node) return
-      const x = (min + max) / 2
-      const y = 58 + depth * 104
-      result.push({ value: node.value, x, y, parentX: parent?.x, parentY: parent?.y })
-      walk(node.left, depth + 1, min, x, { x, y })
-      walk(node.right, depth + 1, x, max, { x, y })
+      collect(node.left)
+      ordered.push(node)
+      collect(node.right)
     }
-    walk(root, 0, 55, 945)
-    return result
+    collect(root)
+
+    const width = Math.max(1000, (ordered.length + 1) * 100)
+    const heightInfo = getStats(root)
+    const height = Math.max(430, heightInfo.height * 108 + 95)
+    const positions = new Map<number, number>()
+
+    ordered.forEach((node, index) => {
+      positions.set(node.value, ((index + 1) * width) / (ordered.length + 1))
+    })
+
+    const nodes: {
+      value: number
+      x: number
+      y: number
+      parentX?: number
+      parentY?: number
+      priority?: number
+    }[] = []
+
+    const walk = (node: TreeNode | null, depth: number, parent?: { x: number; y: number }) => {
+      if (!node) return
+      const x = positions.get(node.value) ?? width / 2
+      const y = 52 + depth * 108
+      nodes.push({
+        value: node.value,
+        x,
+        y,
+        parentX: parent?.x,
+        parentY: parent?.y,
+        priority: node.priority,
+      })
+      walk(node.left, depth + 1, { x, y })
+      walk(node.right, depth + 1, { x, y })
+    }
+
+    walk(root)
+    return { nodes, width, height }
   }, [root])
 
   if (!root) {
@@ -75,68 +102,107 @@ function TreeCanvas({ root, selected, onSelect }: {
       <div className="empty-tree">
         <div className="empty-tree-mark">⌘</div>
         <strong>Your tree is empty</strong>
-        <span>Insert a key from the left panel to start building your Binary Search Tree.</span>
+        <span>Insert a key from the left panel to start building your {tree} tree.</span>
       </div>
     )
   }
 
   return (
-    <svg className="tree-svg" viewBox="0 0 1000 480" role="img" aria-label="Binary Search Tree">
-      {nodes.filter(node => node.parentX !== undefined).map(node => (
-        <line
-          key={`edge-${node.value}`}
-          x1={node.parentX}
-          y1={node.parentY! + 24}
-          x2={node.x}
-          y2={node.y - 24}
-          className="tree-edge"
-        />
-      ))}
-      {nodes.map(node => (
-        <g
-          key={node.value}
-          className="tree-node"
-          onClick={() => onSelect(node.value)}
-          role="button"
-          tabIndex={0}
-          aria-label={`Select node ${node.value}`}
-          onKeyDown={event => {
-            if (event.key === 'Enter' || event.key === ' ') onSelect(node.value)
-          }}
+    <div className="canvas-scroll" onWheel={onWheel}>
+      <div className="tree-zoom-layer" style={{ width: `${zoom * 100}%` }}>
+        <svg
+          className="tree-svg"
+          viewBox={`0 0 ${layout.width} ${layout.height}`}
+          role="img"
+          aria-label={`${tree} tree visualization`}
         >
-          <circle
-            cx={node.x}
-            cy={node.y}
-            r="24"
-            className={selected === node.value ? 'node-circle selected' : 'node-circle'}
-          />
-          <text x={node.x} y={node.y + 5} className="node-label">{node.value}</text>
-        </g>
-      ))}
-    </svg>
+          {layout.nodes.filter(node => node.parentX !== undefined).map(node => (
+            <line
+              key={`edge-${node.value}`}
+              x1={node.parentX}
+              y1={node.parentY! + 24}
+              x2={node.x}
+              y2={node.y - 24}
+              className="tree-edge"
+            />
+          ))}
+          {layout.nodes.map(node => (
+            <g
+              key={node.value}
+              className="tree-node"
+              onClick={() => onSelect(node.value)}
+              role="button"
+              tabIndex={0}
+              aria-label={`Select node ${node.value}`}
+              onKeyDown={event => {
+                if (event.key === 'Enter' || event.key === ' ') onSelect(node.value)
+              }}
+            >
+              <title>{tree === 'Treap' ? `Key: ${node.value}; priority: ${node.priority}` : `Key: ${node.value}`}</title>
+              <circle
+                cx={node.x}
+                cy={node.y}
+                r="24"
+                className={selected === node.value ? 'node-circle selected' : 'node-circle'}
+              />
+              <text x={node.x} y={node.y + 5} className="node-label">{node.value}</text>
+              {tree === 'Treap' && (
+                <text x={node.x} y={node.y + 39} className="node-meta">{node.priority}</text>
+              )}
+            </g>
+          ))}
+        </svg>
+      </div>
+    </div>
   )
 }
 
-const treeTabs = ['BST', 'AVL', 'Red-Black', 'Treap', 'Splay', 'B-Tree']
-
 function App() {
-  const [root, setRoot] = useState<TreeNode | null>(() =>
-    [8, 3, 10, 1, 6, 9, 14, 4, 7, 13].reduce<TreeNode | null>(
-      (tree, value) => insertNode(tree, value),
-      null,
-    ),
-  )
+  const [engineState, setEngineState] = useState<EngineState | null>(null)
+  const [activeTree, setActiveTree] = useState<TreeName>('BST')
   const [keyInput, setKeyInput] = useState('')
   const [randomCount, setRandomCount] = useState('5')
   const [selected, setSelected] = useState<number | null>(null)
   const [deletePrompt, setDeletePrompt] = useState(false)
-  const [message, setMessage] = useState('Click a node to inspect it, or insert a new key.')
-  const [activeTree, setActiveTree] = useState('BST')
+  const [zoom, setZoom] = useState(1)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('Select a node or insert a key to explore the tree.')
+  const [backendError, setBackendError] = useState('')
 
+  const root = engineState?.trees[activeTree] ?? null
   const values = useMemo(() => collectInOrder(root), [root])
   const stats = useMemo(() => getStats(root), [root])
 
-  const addKey = () => {
+  const updateState = async (payload?: { action: string; tree?: TreeName; value?: number; values?: number[]; enabled?: boolean }) => {
+    setBusy(true)
+    try {
+      const response = payload
+        ? await fetch('/api/operation', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          })
+        : await fetch('/api/state')
+
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Could not contact the C++ backend.')
+      setEngineState(data as EngineState)
+      setBackendError('')
+      return true
+    } catch (error) {
+      setBackendError(error instanceof Error ? error.message : 'Backend is unavailable.')
+      setMessage('Start the C++ backend in a second terminal, then reload the page.')
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  useEffect(() => {
+    void updateState()
+  }, [])
+
+  const addKey = async () => {
     const value = Number(keyInput)
     if (!keyInput.trim() || !Number.isInteger(value) || value < 0 || value > 10000) {
       setMessage('Enter a whole number between 0 and 10,000.')
@@ -146,11 +212,13 @@ function App() {
       setMessage(`Key ${value} already exists in this tree.`)
       return
     }
-    setRoot(current => insertNode(current, value))
-    setSelected(value)
-    setDeletePrompt(false)
-    setKeyInput('')
-    setMessage(`Key ${value} was inserted successfully.`)
+    const ok = await updateState({ action: 'insert', tree: activeTree, value })
+    if (ok) {
+      setSelected(value)
+      setKeyInput('')
+      setDeletePrompt(false)
+      setMessage(engineState?.synchronized ? `Key ${value} inserted into all active trees.` : `Key ${value} inserted into ${activeTree}.`)
+    }
   }
 
   const askDelete = () => {
@@ -162,46 +230,70 @@ function App() {
     setMessage(`Confirm that you want to delete key ${selected}.`)
   }
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (selected === null) return
     const deleted = selected
-    setRoot(current => eraseNode(current, deleted))
-    setSelected(null)
-    setDeletePrompt(false)
-    setMessage(`Key ${deleted} was deleted.`)
+    const ok = await updateState({ action: 'erase', tree: activeTree, value: deleted })
+    if (ok) {
+      setSelected(null)
+      setDeletePrompt(false)
+      setMessage(`Key ${deleted} deleted.`)
+    }
   }
 
-  const addRandom = () => {
+  const addRandom = async () => {
     const amount = Number(randomCount)
     if (!Number.isInteger(amount) || amount < 1 || amount > 100) {
       setMessage('Choose a number between 1 and 100.')
       return
     }
-    setRoot(current => {
-      let next = current
-      const used = new Set(collectInOrder(current))
-      let added = 0
-      while (added < amount && used.size < 10001) {
-        const value = Math.floor(Math.random() * 10001)
-        if (!used.has(value)) {
-          next = insertNode(next, value)
-          used.add(value)
-          added++
-        }
+    const used = new Set(values)
+    const generated: number[] = []
+    while (generated.length < amount && used.size < 10001) {
+      const value = Math.floor(Math.random() * 10001)
+      if (!used.has(value)) {
+        used.add(value)
+        generated.push(value)
       }
-      return next
-    })
-    setSelected(null)
-    setDeletePrompt(false)
-    setMessage(`Added ${amount} random keys.`)
+    }
+    const ok = await updateState({ action: 'insertBatch', tree: activeTree, values: generated })
+    if (ok) {
+      setSelected(null)
+      setDeletePrompt(false)
+      setMessage(`Added ${generated.length} random keys.`)
+    }
   }
 
-  const clearTree = () => {
-    setRoot(null)
-    setSelected(null)
-    setDeletePrompt(false)
-    setMessage('Tree cleared. Insert a key to begin again.')
+  const clearTree = async () => {
+    const ok = await updateState({ action: 'reset', tree: activeTree })
+    if (ok) {
+      setSelected(null)
+      setDeletePrompt(false)
+      setMessage(engineState?.synchronized ? 'All synchronized trees cleared.' : `${activeTree} cleared.`)
+    }
   }
+
+  const changeSync = async () => {
+    if (!engineState) return
+    const enabled = !engineState.synchronized
+    const ok = await updateState({ action: 'sync', enabled })
+    if (ok) {
+      setSelected(null)
+      setDeletePrompt(false)
+      setMessage(enabled ? 'Trees synchronized. All existing keys were merged.' : 'Synchronization disabled. Trees can now change independently.')
+    }
+  }
+
+  const changeZoom = (value: number) => {
+    setZoom(Math.min(2.5, Math.max(0.4, Number(value.toFixed(2)))))
+  }
+
+  const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    event.preventDefault()
+    changeZoom(zoom * (event.deltaY < 0 ? 1.1 : 0.9))
+  }
+
+  const activeTreeName = activeTree === 'BST' ? 'Binary Search Tree' : activeTree === 'AVL' ? 'AVL Tree' : 'Treap'
 
   return (
     <main className="app-shell">
@@ -212,7 +304,7 @@ function App() {
         </a>
         <div className="topbar-center"><span className="live-dot" /> DATA STRUCTURES LAB</div>
         <div className="topbar-right">
-          <span className="status-pill"><span /> INTERACTIVE PREVIEW</span>
+          <span className="status-pill"><span /> C++ ENGINE</span>
           <span className="avatar">TL</span>
         </div>
       </header>
@@ -223,24 +315,28 @@ function App() {
           <h1>Explore tree structures.</h1>
           <p>Build, inspect, and understand how different search trees work.</p>
         </div>
-        <div className="intro-index"><span>LAB SESSION</span><strong>01 <i>/ 06</i></strong></div>
+        <div className="intro-index"><span>CONNECTED TREES</span><strong>03 <i>/ 06</i></strong></div>
       </section>
 
       <nav className="tree-tabs" aria-label="Choose a tree structure">
         <span className="tabs-label">STRUCTURE</span>
         {treeTabs.map((tab, index) => (
           <button
-            key={tab}
-            className={activeTree === tab ? 'tree-tab active' : 'tree-tab'}
+            key={tab.name}
+            disabled={!tab.available}
+            className={activeTree === tab.name ? 'tree-tab active' : 'tree-tab'}
             onClick={() => {
-              setActiveTree(tab)
-              if (tab !== 'BST') setMessage(`${tab} visualization will be connected after the BST layout is complete.`)
-              else setMessage('BST selected. Click a node or use the operations panel.')
+              if (!tab.available) return
+              setActiveTree(tab.name as TreeName)
+              setSelected(null)
+              setDeletePrompt(false)
+              setZoom(1)
+              setMessage(`${tab.name} selected. The displayed tree comes from the C++ engine.`)
             }}
           >
             <span className="tab-number">0{index + 1}</span>
-            {tab}
-            {tab !== 'BST' && <span className="tab-soon">SOON</span>}
+            {tab.name}
+            {!tab.available && <span className="tab-soon">SOON</span>}
           </button>
         ))}
       </nav>
@@ -262,10 +358,11 @@ function App() {
               max="10000"
               placeholder="Enter a key"
               value={keyInput}
+              disabled={busy}
               onChange={event => setKeyInput(event.target.value)}
-              onKeyDown={event => event.key === 'Enter' && addKey()}
+              onKeyDown={event => event.key === 'Enter' && void addKey()}
             />
-            <button className="primary-button" onClick={addKey}>+ Insert key</button>
+            <button className="primary-button" disabled={busy || !engineState} onClick={() => void addKey()}>+ Insert key</button>
           </section>
 
           <div className="panel-divider" />
@@ -278,11 +375,11 @@ function App() {
               <span>{selected === null ? 'No node selected' : `Key ${selected} selected`}</span>
             </div>
             {!deletePrompt ? (
-              <button className="delete-button" onClick={askDelete} disabled={selected === null}>Delete selected</button>
+              <button className="delete-button" disabled={busy || selected === null} onClick={askDelete}>Delete selected</button>
             ) : (
               <div className="delete-confirm">
                 <span>Delete key {selected}?</span>
-                <div><button onClick={() => setDeletePrompt(false)}>Cancel</button><button onClick={confirmDelete}>Confirm</button></div>
+                <div><button onClick={() => setDeletePrompt(false)}>Cancel</button><button disabled={busy} onClick={() => void confirmDelete()}>Confirm</button></div>
               </div>
             )}
           </section>
@@ -293,14 +390,22 @@ function App() {
             <label htmlFor="random-count">RANDOM INSERTION</label>
             <p>Generate multiple unique keys.</p>
             <div className="random-row">
-              <input id="random-count" type="number" min="1" max="100" value={randomCount} onChange={event => setRandomCount(event.target.value)} />
-              <button className="secondary-button" onClick={addRandom}>Generate</button>
+              <input id="random-count" type="number" min="1" max="100" value={randomCount} disabled={busy} onChange={event => setRandomCount(event.target.value)} />
+              <button className="secondary-button" disabled={busy || !engineState} onClick={() => void addRandom()}>Generate</button>
             </div>
             <span className="field-hint">From 1 to 100 values per action.</span>
           </section>
 
+          <div className="panel-divider" />
+
+          <section className="sync-section">
+            <div><strong>Shared keys</strong><span>{engineState?.synchronized ? 'Changes update all connected trees' : 'Changes affect the selected tree only'}</span></div>
+            <button className={engineState?.synchronized ? 'sync-toggle enabled' : 'sync-toggle'} disabled={busy || !engineState} onClick={() => void changeSync()} aria-label="Toggle tree synchronization"><i /></button>
+          </section>
+
           <div className="panel-bottom">
-            <button className="clear-button" onClick={clearTree}>↻ &nbsp;Clear tree</button>
+            <button className="clear-button" disabled={busy || !engineState} onClick={() => void clearTree()}>↻ &nbsp;Clear tree</button>
+            {backendError && <div className="backend-error">{backendError}</div>}
             <div className="message-box"><span>i</span>{message}</div>
           </div>
         </aside>
@@ -309,33 +414,53 @@ function App() {
           <div className="tree-title-row">
             <div>
               <div className="eyebrow">CURRENT STRUCTURE / {activeTree.toUpperCase()}</div>
-              <h2>{activeTree === 'BST' ? 'Binary Search Tree' : activeTree}</h2>
-              <p>{activeTree === 'BST' ? 'Each node is smaller than the values on its right and larger than the values on its left.' : 'This structure will be available in the next development stage.'}</p>
+              <h2>{activeTreeName}</h2>
+              <p>{activeTree === 'BST'
+                ? 'Each node is smaller than the values on its right and larger than the values on its left.'
+                : activeTree === 'AVL'
+                  ? 'A self-balancing search tree that keeps subtree heights within one.'
+                  : 'A randomized search tree that combines BST ordering with heap priorities.'}</p>
             </div>
-            <span className="canvas-status"><i /> LIVE CANVAS</span>
+            <span className="canvas-status"><i /> {busy ? 'UPDATING' : 'C++ READY'}</span>
           </div>
 
           <div className="stats-row">
             <div className="stat-card"><span>TOTAL NODES</span><strong>{stats.count.toString().padStart(2, '0')}</strong><small>Unique keys</small></div>
             <div className="stat-card"><span>TREE HEIGHT</span><strong>{stats.height.toString().padStart(2, '0')}</strong><small>Number of levels</small></div>
             <div className="stat-card"><span>ROOT VALUE</span><strong>{root ? root.value : '—'}</strong><small>Top-level node</small></div>
-            <div className="stat-card"><span>ORDER</span><strong className="stat-tag">BST</strong><small>Not self-balancing</small></div>
+            <div className="stat-card"><span>STRUCTURE</span><strong className="stat-tag">{activeTree === 'BST' ? 'BST' : activeTree === 'AVL' ? 'AVL' : 'TREAP'}</strong><small>{activeTree === 'BST' ? 'Not self-balancing' : 'Self-organizing'}</small></div>
           </div>
 
           <section className="visual-card">
             <div className="visual-card-header">
-              <div><h3>Tree visualization</h3><p>Click any node to select it</p></div>
-              <span className="canvas-hint">● &nbsp; READY</span>
+              <div><h3>Tree visualization</h3><p>Click any node to select it · Scroll to zoom</p></div>
+              <div className="zoom-controls">
+                <button disabled={zoom <= 0.4} onClick={() => changeZoom(zoom - 0.1)} aria-label="Zoom out">−</button>
+                <span>{Math.round(zoom * 100)}%</span>
+                <button disabled={zoom >= 2.5} onClick={() => changeZoom(zoom + 0.1)} aria-label="Zoom in">+</button>
+                <button className="zoom-reset" onClick={() => changeZoom(1)}>Reset</button>
+              </div>
             </div>
             <div className="canvas-wrap">
               <div className="canvas-grid" />
-              <TreeCanvas root={activeTree === 'BST' ? root : null} selected={selected} onSelect={value => {
-                setSelected(value)
-                setDeletePrompt(false)
-                setMessage(`Key ${value} selected. Confirm deletion from the panel when ready.`)
-              }} />
+              {backendError && !engineState ? (
+                <div className="empty-tree"><strong>C++ backend is not connected</strong><span>Run <code>npm run backend</code> in a second terminal, then reload.</span></div>
+              ) : (
+                <TreeCanvas
+                  root={root}
+                  selected={selected}
+                  tree={activeTree}
+                  zoom={zoom}
+                  onWheel={handleWheel}
+                  onSelect={value => {
+                    setSelected(value)
+                    setDeletePrompt(false)
+                    setMessage(`Key ${value} selected. Confirm deletion from the panel when ready.`)
+                  }}
+                />
+              )}
             </div>
-            <div className="visual-legend"><span><i className="legend-node" /> Tree node</span><span><i className="legend-edge" /> Connection</span><span className="zoom-note">Zoom controls will be added next</span></div>
+            <div className="visual-legend"><span><i className="legend-node" /> Tree node</span><span><i className="legend-edge" /> Connection</span><span className="zoom-note">Zoom: 40%–250%</span></div>
           </section>
 
           <section className="sequence-card">
