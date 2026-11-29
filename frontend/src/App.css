@@ -185,7 +185,8 @@ button:focus-visible, input:focus-visible, .tree-node:focus-visible { outline: 2
   width: 100%;
   min-height: 405px;
   overflow-x: auto;
-  overflow-y: hidden;
+  overflow-y: clip;
+  overscroll-behavior: contain;
   z-index: 1;
   scrollbar-width: thin;
   scrollbar-color: #8da2bd #e5ebf2;
