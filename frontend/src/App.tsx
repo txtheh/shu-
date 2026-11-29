@@ -110,12 +110,16 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
 
   return (
     <div className="canvas-scroll" onWheel={onWheel}>
-      <div className="tree-zoom-layer" style={{ width: `${zoom * 100}%` }}>
+      <div
+        className="tree-zoom-layer"
+        style={{ width: `${layout.width * zoom}px`, height: `${layout.height * zoom}px` }}
+      >
         <svg
           className="tree-svg"
           viewBox={`0 0 ${layout.width} ${layout.height}`}
           role="img"
           aria-label={`${tree} tree visualization`}
+          style={{ width: `${layout.width * zoom}px`, height: `${layout.height * zoom}px` }}
         >
           {layout.nodes.filter(node => node.parentX !== undefined).map(node => (
             <line
