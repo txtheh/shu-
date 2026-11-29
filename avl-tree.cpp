@@ -1,5 +1,5 @@
-
 #include <iostream>
+#include <sstream>
 
 class AVL {
 private:
@@ -189,6 +189,19 @@ private:
         delete node;
     }
 
+    void serialize(Node* node, std::ostringstream& output) const {
+        if (node == nullptr) {
+            output << "null";
+            return;
+        }
+
+        output << "{\"value\":" << node->value << ",\"height\":" << node->height << ",\"left\":";
+        serialize(node->left, output);
+        output << ",\"right\":";
+        serialize(node->right, output);
+        output << "}";
+    }
+
 public:
     AVL() {
         root = nullptr;
@@ -216,5 +229,16 @@ public:
     void printInOrder() const {
         printInOrder(root);
         std::cout << '\n';
+    }
+
+    void clearTree() {
+        clear(root);
+        root = nullptr;
+    }
+
+    std::string getVisualization() const {
+        std::ostringstream output;
+        serialize(root, output);
+        return output.str();
     }
 };
