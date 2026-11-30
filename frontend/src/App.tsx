@@ -439,15 +439,6 @@ function App() {
     changeZoom(zoom * (direction < 0 ? 1.1 : 0.9))
   }
 
-  const descriptions: Record<TreeName, string> = {
-    'BST': 'A binary search tree with smaller keys on the left and larger keys on the right.',
-    'AVL': 'A self-balancing search tree that keeps subtree heights within one.',
-    'Red-Black': 'A self-balancing binary search tree that maintains color and black-height rules.',
-    'Treap': 'A randomized search tree that combines BST ordering with heap priorities.',
-    'Splay': 'A self-adjusting search tree that moves accessed nodes toward the root.',
-    'B-Tree': 'A balanced multiway search tree. Each node can contain several keys.',
-  }
-
   return (
     <main className="app-shell">
 
@@ -548,6 +539,7 @@ function App() {
 
           <section className="visual-card">
             <div className="visual-card-header">
+              <div><h3>Tree visualization</h3></div>
               <div className="zoom-controls">
                 <button disabled={zoom <= 0.4} onClick={() => changeZoom(zoom - 0.1)} aria-label="Zoom out">−</button>
                 <span>{Math.round(zoom * 100)}%</span>
