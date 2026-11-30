@@ -53,7 +53,7 @@ type ProjectileStyle = CSSProperties & {
   '--to-y': string
 }
 
-const SNOW_KING_IMAGE = 'https://mymixues.oss-ap-southeast-1.aliyuncs.com/uploads/images/202508/9d480354bc675ef4ed43ab456ef7a17b.png'
+const SNOW_KING_IMAGE = '/snowking-transparent.webp'
 const STRAWBERRY_IMAGE = 'https://upload.wikimedia.org/wikipedia/commons/8/86/Strawberry_%28transparent_background%29.png'
 const CHOCOLATE_IMAGE = 'https://upload.wikimedia.org/wikipedia/commons/8/8b/Chocolate_bar.png'
 
