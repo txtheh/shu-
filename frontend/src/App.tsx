@@ -408,6 +408,17 @@ function App() {
     }
   }
 
+  const clearTree = async () => {
+    const ok = await updateState({ action: 'reset', tree: activeTree })
+    if (ok) {
+      setSelected(null)
+      setDeletePrompt(false)
+      setMessage(engineState?.synchronized
+        ? 'All synchronized trees cleared.'
+        : `${activeTree} cleared.`)
+    }
+  }
+
   const addRandom = async () => {
     const amount = Number(randomCount)
     if (!Number.isInteger(amount) || amount < 1 || amount > 100) {
@@ -525,6 +536,7 @@ function App() {
 
 
           <div className="panel-bottom">
+            <button className="clear-button" disabled={busy || !engineState} onClick={() => void clearTree()}>↻ &nbsp;Clear tree</button>
             {backendError && <div className="backend-error">{backendError}</div>}
             <div className="message-box"><span>i</span>{message}</div>
           </div>
