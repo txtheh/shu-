@@ -15,9 +15,15 @@ type TreeNode = {
   leaf?: boolean
 }
 
+type ColorEvent = {
+  value: number
+  color: 'RED' | 'BLACK'
+}
+
 type EngineState = {
   synchronized: boolean
   trees: Record<TreeName, TreeNode | null>
+  colorEvents?: ColorEvent[]
 }
 
 type BinaryPosition = {
@@ -90,16 +96,19 @@ function collectInOrder(node: TreeNode | null, values: number[] = []): number[] 
   return values
 }
 
-function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
+function TreeCanvas({ root, selected, tree, zoom, colorEvents, onSelect, onWheel }: {
   root: TreeNode | null
   selected: number | null
   tree: TreeName
   zoom: number
+  colorEvents: ColorEvent[]
   onSelect: (value: number) => void
   onWheel: (direction: number) => void
 }) {
   const canvasRef = useRef<HTMLDivElement | null>(null)
   const wheelCallback = useRef(onWheel)
+  const animationId = useRef(0)
+  const [activeColorEvent, setActiveColorEvent] = useState<(ColorEvent & { animationId: number }) | null>(null)
 
   useEffect(() => {
     wheelCallback.current = onWheel
@@ -118,6 +127,41 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
     element.addEventListener('wheel', handleNativeWheel, { passive: false })
     return () => element.removeEventListener('wheel', handleNativeWheel)
   }, [])
+
+  useEffect(() => {
+    if (tree !== 'Red-Black' || colorEvents.length === 0) {
+      setActiveColorEvent(null)
+      return
+    }
+
+    let index = 0
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let cancelled = false
+
+    const playNext = () => {
+      if (cancelled || index >= colorEvents.length) {
+        setActiveColorEvent(null)
+        return
+      }
+
+      setActiveColorEvent({
+        ...colorEvents[index],
+        animationId: ++animationId.current,
+      })
+
+      timer = setTimeout(() => {
+        index++
+        playNext()
+      }, 820)
+    }
+
+    playNext()
+
+    return () => {
+      cancelled = true
+      if (timer) clearTimeout(timer)
+    }
+  }, [colorEvents, tree])
 
   const layout = useMemo(() => {
     const topPadding = 160
@@ -201,7 +245,22 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
   if (!root) {
     return (
       <div className="empty-tree">
-        <div className="empty-tree-mark">⌘</div>
+        {tree === 'Red-Black' && (
+          <svg className="rb-mascot-empty" viewBox="0 0 120 150" aria-label="Mixue-inspired snowman mascot">
+            <g className="rb-mascot">
+              <ellipse cx="60" cy="111" rx="31" ry="33" fill="#fff" stroke="#bfd0df" strokeWidth="2" />
+              <circle cx="60" cy="58" r="25" fill="#fff" stroke="#bfd0df" strokeWidth="2" />
+              <path d="M37 49 L41 25 L79 25 L83 49 Z" fill="#d94b55" stroke="#9e2935" strokeWidth="2" />
+              <path d="M40 26 L49 10 L58 25 L68 8 L79 26 Z" fill="#e3545d" stroke="#9e2935" strokeWidth="2" />
+              <path d="M37 80 Q60 94 83 80 L80 91 Q60 104 40 91 Z" fill="#d94b55" />
+              <circle cx="51" cy="57" r="2.8" fill="#17283c" /><circle cx="69" cy="57" r="2.8" fill="#17283c" />
+              <path d="M55 68 Q60 72 65 68" fill="none" stroke="#17283c" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="43" cy="66" r="4" fill="#f3a5a5" /><circle cx="77" cy="66" r="4" fill="#f3a5a5" />
+              <path d="M31 105 L17 90 M89 105 L103 88" stroke="#d4e0ea" strokeWidth="6" strokeLinecap="round" />
+              <circle cx="60" cy="104" r="3" fill="#9cb1c7" /><circle cx="60" cy="117" r="3" fill="#9cb1c7" />
+            </g>
+          </svg>
+        )}
         <strong>Your tree is empty</strong>
         <span>Insert a key from the left panel to start building your {tree} tree.</span>
       </div>
@@ -309,6 +368,68 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
                     )}
                   </g>
                 ))}
+
+            {tree === 'Red-Black' && (
+              <>
+                <g className="rb-mascot" transform="translate(74 292)" aria-label="Mixue-inspired snowman">
+                  <ellipse cx="0" cy="31" rx="24" ry="29" fill="#fff" stroke="#b9c9d8" strokeWidth="2" />
+                  <circle cx="0" cy="-13" r="20" fill="#fff" stroke="#b9c9d8" strokeWidth="2" />
+                  <path d="M-19 -19 L-16 -42 L16 -42 L19 -19 Z" fill="#d94b55" stroke="#9e2935" strokeWidth="2" />
+                  <path d="M-16 -42 L-8 -55 L0 -42 L9 -56 L16 -42 Z" fill="#e3545d" stroke="#9e2935" strokeWidth="2" />
+                  <path d="M-21 7 Q0 20 21 7 L18 17 Q0 29 -18 17 Z" fill="#d94b55" />
+                  <circle cx="-7" cy="-14" r="2.5" fill="#17283c" />
+                  <circle cx="7" cy="-14" r="2.5" fill="#17283c" />
+                  <path d="M-4 -5 Q0 -1 4 -5" fill="none" stroke="#17283c" strokeWidth="2" strokeLinecap="round" />
+                  <circle cx="-14" cy="-4" r="3.5" fill="#f3a5a5" />
+                  <circle cx="14" cy="-4" r="3.5" fill="#f3a5a5" />
+                  <path d="M-22 25 L-38 10 M22 25 L38 9" stroke="#d4e0ea" strokeWidth="5" strokeLinecap="round" />
+                  <circle cx="0" cy="27" r="2.7" fill="#9cb1c7" />
+                  <circle cx="0" cy="38" r="2.7" fill="#9cb1c7" />
+                  <text x="0" y="78" textAnchor="middle" className="rb-mascot-label">MIXUE</text>
+                </g>
+
+                {activeColorEvent && (() => {
+                  const target = layout.binaryNodes.find(node => node.value === activeColorEvent.value)
+                  const targetX = target?.x ?? Math.min(layout.width - 80, 430)
+                  const targetY = target?.y ?? 160
+                  return (
+                    <>
+                      <circle
+                        key={`target-${activeColorEvent.animationId}`}
+                        cx={targetX}
+                        cy={targetY}
+                        r="34"
+                        className="rb-target-pulse"
+                      />
+                      <g
+                        key={activeColorEvent.animationId}
+                        className="rb-projectile"
+                        style={{
+                          '--from-x': '112px',
+                          '--from-y': '260px',
+                          '--to-x': `${targetX - 112}px`,
+                          '--to-y': `${targetY - 260}px`,
+                        } as React.CSSProperties}
+                      >
+                        {activeColorEvent.color === 'RED' ? (
+                          <g className="rb-strawberry">
+                            <path d="M-11 -7 Q0 -18 11 -7 Q10 7 0 15 Q-10 7 -11 -7 Z" fill="#e53950" stroke="#9e2335" strokeWidth="1.5" />
+                            <path d="M-8 -9 L-13 -15 L-3 -12 L0 -18 L3 -12 L13 -15 L8 -8" fill="#3c965e" stroke="#267344" strokeWidth="1.2" />
+                            <g fill="#ffe5a2"><circle cx="-5" cy="-2" r="1.2"/><circle cx="4" cy="1" r="1.2"/><circle cx="-2" cy="7" r="1.2"/><circle cx="6" cy="-6" r="1.1"/></g>
+                          </g>
+                        ) : (
+                          <g className="rb-chocolate">
+                            <rect x="-13" y="-10" width="26" height="20" rx="3" fill="#75432e" stroke="#42261d" strokeWidth="1.6" />
+                            <path d="M-4 -10 V10 M5 -10 V10 M-13 0 H13" stroke="#c28b63" strokeWidth="1.2" />
+                            <path d="M-11 -7 H-6 M-2 -7 H3 M7 -7 H11" stroke="#e0b48d" strokeWidth="1" />
+                          </g>
+                        )}
+                      </g>
+                    </>
+                  )
+                })()}
+              </>
+            )}
           </svg>
         </div>
       </div>
@@ -327,6 +448,7 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('Select a node or insert a key to explore the tree.')
   const [backendError, setBackendError] = useState('')
+  const [colorEvents, setColorEvents] = useState<ColorEvent[]>([])
 
   const root = engineState?.trees[activeTree] ?? null
   const values = useMemo(() => collectInOrder(root), [root])
@@ -352,6 +474,7 @@ function App() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Could not contact the C++ backend.')
       setEngineState(data as EngineState)
+      setColorEvents(Array.isArray(data.colorEvents) ? data.colorEvents : [])
       setBackendError('')
       return true
     } catch (error) {
@@ -470,6 +593,7 @@ function App() {
             onClick={() => {
               if (!tab.available) return
               setActiveTree(tab.name)
+              setColorEvents([])
               setSelected(null)
               setDeletePrompt(false)
               setZoom(1)
@@ -568,6 +692,7 @@ function App() {
                   selected={selected}
                   tree={activeTree}
                   zoom={zoom}
+                  colorEvents={colorEvents}
                   onWheel={handleWheel}
                   onSelect={value => {
                     setSelected(value)
