@@ -105,8 +105,6 @@ int main() {
         for (int i = 0; i < 6; i++) insertOne(i, value);
     }
 
-    printState();
-
     std::string line;
 
     while (std::getline(std::cin, line)) {
