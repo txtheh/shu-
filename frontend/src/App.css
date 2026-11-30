@@ -325,13 +325,6 @@ button:focus-visible, input:focus-visible, .tree-node:focus-visible { outline: 2
     transform: translate(var(--from-x), var(--from-y)) rotate(-20deg) scale(.7);
   }
   12% { opacity: 1; }
-  58% {
-    opacity: 1;
-    transform: translate(
-      calc(var(--from-x) + var(--to-x) * .58),
-      calc(var(--from-y) + var(--to-y) * .58)
-    ) rotate(240deg) scale(1.05);
-  }
   100% {
     opacity: 0;
     transform: translate(
@@ -359,3 +352,6 @@ button:focus-visible, input:focus-visible, .tree-node:focus-visible { outline: 2
     animation-iteration-count: 1 !important;
   }
 }
+
+.rb-target-pulse.strawberry-pulse { stroke: #e53950; }
+.rb-target-pulse.chocolate-pulse { stroke: #8b5a3c; }
