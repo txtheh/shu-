@@ -355,3 +355,18 @@ button:focus-visible, input:focus-visible, .tree-node:focus-visible { outline: 2
 
 .rb-target-pulse.strawberry-pulse { stroke: #e53950; }
 .rb-target-pulse.chocolate-pulse { stroke: #8b5a3c; }
+
+/* Real image assets for the Red-Black tree mascot scene */
+.rb-mascot-empty-photo {
+  display: block;
+  width: 138px;
+  height: 154px;
+  object-fit: contain;
+  margin: 0 auto 12px;
+}
+.rb-mascot-photo {
+  pointer-events: none;
+}
+.rb-projectile-image {
+  filter: drop-shadow(0 3px 5px rgba(20,25,35,.28));
+}
