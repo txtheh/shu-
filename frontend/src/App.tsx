@@ -457,7 +457,6 @@ function App() {
         <div>
           <div className="eyebrow">树 <span>·</span> FORMULA 1 <span>·</span> MCLAREN</div>
           <h1>Oscar Piastri <span className="hero-versus">vs.</span> Mixue</h1>
-          <p>Tree structures, racing energy, and one very unexpected rivalry.</p>
         </div>
       </section>
 
