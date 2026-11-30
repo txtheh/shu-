@@ -53,6 +53,10 @@ type ProjectileStyle = CSSProperties & {
   '--to-y': string
 }
 
+const SNOW_KING_IMAGE = 'https://www.mixuemexico.com/images/snowking-hips.png'
+const STRAWBERRY_IMAGE = 'https://images.rawpixel.com/image_png_social_square/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZnJzdHJhd2JlcnJ5X3JlZF9kZWxpY2lvdXNfc3dlZXQtaW1hZ2Utam9iNjIxXzEucG5n.png'
+const CHOCOLATE_IMAGE = 'https://imagemo.fsn1.your-objectstorage.com/images/2024/05/22/preview_664dc539902771716372793.png'
+
 const treeTabs: { name: TreeName; available: boolean }[] = [
   { name: 'BST', available: true },
   { name: 'AVL', available: true },
@@ -216,11 +220,12 @@ function TreeCanvas({ root, selected, tree, zoom, colorEvents, onSelect, onWheel
     }
 
     const ordered = collectInOrder(root)
-    const width = Math.max(1000, (ordered.length + 1) * 100)
+    const mascotGutter = tree === 'Red-Black' ? 190 : 0
+    const width = Math.max(1000 + mascotGutter, (ordered.length + 1) * 100 + mascotGutter)
     const positions = new Map<number, number>()
 
     ordered.forEach((value, index) => {
-      positions.set(value, ((index + 1) * width) / (ordered.length + 1))
+      positions.set(value, mascotGutter + ((index + 1) * (width - mascotGutter)) / (ordered.length + 1))
     })
 
     const binaryNodes: BinaryPosition[] = []
@@ -254,20 +259,7 @@ function TreeCanvas({ root, selected, tree, zoom, colorEvents, onSelect, onWheel
     return (
       <div className="empty-tree">
         {tree === 'Red-Black' && (
-          <svg className="rb-mascot-empty" viewBox="0 0 120 150" aria-label="Mixue-inspired snowman mascot">
-            <g className="rb-mascot">
-              <ellipse cx="60" cy="111" rx="31" ry="33" fill="#fff" stroke="#bfd0df" strokeWidth="2" />
-              <circle cx="60" cy="58" r="25" fill="#fff" stroke="#bfd0df" strokeWidth="2" />
-              <path d="M37 49 L41 25 L79 25 L83 49 Z" fill="#d94b55" stroke="#9e2935" strokeWidth="2" />
-              <path d="M40 26 L49 10 L58 25 L68 8 L79 26 Z" fill="#e3545d" stroke="#9e2935" strokeWidth="2" />
-              <path d="M37 80 Q60 94 83 80 L80 91 Q60 104 40 91 Z" fill="#d94b55" />
-              <circle cx="51" cy="57" r="2.8" fill="#17283c" /><circle cx="69" cy="57" r="2.8" fill="#17283c" />
-              <path d="M55 68 Q60 72 65 68" fill="none" stroke="#17283c" strokeWidth="2" strokeLinecap="round" />
-              <circle cx="43" cy="66" r="4" fill="#f3a5a5" /><circle cx="77" cy="66" r="4" fill="#f3a5a5" />
-              <path d="M31 105 L17 90 M89 105 L103 88" stroke="#d4e0ea" strokeWidth="6" strokeLinecap="round" />
-              <circle cx="60" cy="104" r="3" fill="#9cb1c7" /><circle cx="60" cy="117" r="3" fill="#9cb1c7" />
-            </g>
-          </svg>
+          <img className="rb-mascot-empty-photo" src={SNOW_KING_IMAGE} alt="MIXUE Snow King" />
         )}
         <strong>Your tree is empty</strong>
         <span>Insert a key from the left panel to start building your {tree} tree.</span>
@@ -380,22 +372,17 @@ function TreeCanvas({ root, selected, tree, zoom, colorEvents, onSelect, onWheel
 
             {tree === 'Red-Black' && (
               <>
-                <g className="rb-mascot" transform="translate(74 292)" aria-label="Mixue-inspired snowman">
-                  <ellipse cx="0" cy="31" rx="24" ry="29" fill="#fff" stroke="#b9c9d8" strokeWidth="2" />
-                  <circle cx="0" cy="-13" r="20" fill="#fff" stroke="#b9c9d8" strokeWidth="2" />
-                  <path d="M-19 -19 L-16 -42 L16 -42 L19 -19 Z" fill="#d94b55" stroke="#9e2935" strokeWidth="2" />
-                  <path d="M-16 -42 L-8 -55 L0 -42 L9 -56 L16 -42 Z" fill="#e3545d" stroke="#9e2935" strokeWidth="2" />
-                  <path d="M-21 7 Q0 20 21 7 L18 17 Q0 29 -18 17 Z" fill="#d94b55" />
-                  <circle cx="-7" cy="-14" r="2.5" fill="#17283c" />
-                  <circle cx="7" cy="-14" r="2.5" fill="#17283c" />
-                  <path d="M-4 -5 Q0 -1 4 -5" fill="none" stroke="#17283c" strokeWidth="2" strokeLinecap="round" />
-                  <circle cx="-14" cy="-4" r="3.5" fill="#f3a5a5" />
-                  <circle cx="14" cy="-4" r="3.5" fill="#f3a5a5" />
-                  <path d="M-22 25 L-38 10 M22 25 L38 9" stroke="#d4e0ea" strokeWidth="5" strokeLinecap="round" />
-                  <circle cx="0" cy="27" r="2.7" fill="#9cb1c7" />
-                  <circle cx="0" cy="38" r="2.7" fill="#9cb1c7" />
-                  <text x="0" y="78" textAnchor="middle" className="rb-mascot-label">MIXUE</text>
-                </g>
+                <image
+                  href={SNOW_KING_IMAGE}
+                  x="12"
+                  y="220"
+                  width="155"
+                  height="170"
+                  preserveAspectRatio="xMidYMid meet"
+                  className="rb-mascot-photo"
+                  role="img"
+                  aria-label="MIXUE Snow King"
+                />
 
                 {activeColorEvent && (() => {
                   const target = layout.binaryNodes.find(node => node.value === activeColorEvent.value)
@@ -414,24 +401,34 @@ function TreeCanvas({ root, selected, tree, zoom, colorEvents, onSelect, onWheel
                         key={activeColorEvent.animationId}
                         className="rb-projectile"
                         style={{
-                          '--from-x': '112px',
-                          '--from-y': '300px',
-                          '--to-x': `${targetX - 112}px`,
-                          '--to-y': `${targetY - 300}px`,
+                          '--from-x': '130px',
+                          '--from-y': '304px',
+                          '--to-x': `${targetX - 130}px`,
+                          '--to-y': `${targetY - 304}px`,
                         } as ProjectileStyle}
                       >
                         {activeColorEvent.color === 'RED' ? (
-                          <g className="rb-strawberry">
-                            <path d="M-11 -7 Q0 -18 11 -7 Q10 7 0 15 Q-10 7 -11 -7 Z" fill="#e53950" stroke="#9e2335" strokeWidth="1.5" />
-                            <path d="M-8 -9 L-13 -15 L-3 -12 L0 -18 L3 -12 L13 -15 L8 -8" fill="#3c965e" stroke="#267344" strokeWidth="1.2" />
-                            <g fill="#ffe5a2"><circle cx="-5" cy="-2" r="1.2"/><circle cx="4" cy="1" r="1.2"/><circle cx="-2" cy="7" r="1.2"/><circle cx="6" cy="-6" r="1.1"/></g>
-                          </g>
+                          <image
+                            href={STRAWBERRY_IMAGE}
+                            x="-28"
+                            y="-34"
+                            width="56"
+                            height="68"
+                            preserveAspectRatio="xMidYMid meet"
+                            className="rb-projectile-image"
+                            aria-label="Flying strawberry"
+                          />
                         ) : (
-                          <g className="rb-chocolate">
-                            <rect x="-13" y="-10" width="26" height="20" rx="3" fill="#75432e" stroke="#42261d" strokeWidth="1.6" />
-                            <path d="M-4 -10 V10 M5 -10 V10 M-13 0 H13" stroke="#c28b63" strokeWidth="1.2" />
-                            <path d="M-11 -7 H-6 M-2 -7 H3 M7 -7 H11" stroke="#e0b48d" strokeWidth="1" />
-                          </g>
+                          <image
+                            href={CHOCOLATE_IMAGE}
+                            x="-34"
+                            y="-42"
+                            width="68"
+                            height="84"
+                            preserveAspectRatio="xMidYMid meet"
+                            className="rb-projectile-image"
+                            aria-label="Flying chocolate bar"
+                          />
                         )}
                       </g>
                     </>
