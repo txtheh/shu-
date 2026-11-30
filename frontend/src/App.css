@@ -282,3 +282,80 @@ button:focus-visible, input:focus-visible, .tree-node:focus-visible { outline: 2
   color: #496d96;
   padding: 0 3px;
 }
+
+/* Mixue-inspired Red-Black recolor animation */
+.rb-mascot-label {
+  fill: #68819f;
+  font: 700 9px var(--mono);
+  letter-spacing: 1.6px;
+}
+.rb-mascot-empty {
+  width: 120px;
+  height: 150px;
+  display: block;
+  margin-bottom: 12px;
+}
+.rb-mascot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rb-mascot-bob 2.8s ease-in-out infinite;
+}
+.rb-recolor-target {
+  animation: rb-target-flash 820ms ease-out both;
+}
+.rb-target-pulse {
+  fill: none;
+  stroke: #e53950;
+  stroke-width: 4;
+  opacity: 0;
+  animation: rb-target-ring 760ms ease-out both;
+}
+.rb-projectile {
+  pointer-events: none;
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: rb-projectile-flight 760ms cubic-bezier(.18,.72,.24,1) both;
+}
+.rb-strawberry, .rb-chocolate {
+  filter: drop-shadow(0 2px 2px rgba(20,25,35,.25));
+}
+@keyframes rb-projectile-flight {
+  0% {
+    opacity: 0;
+    transform: translate(var(--from-x), var(--from-y)) rotate(-20deg) scale(.7);
+  }
+  12% { opacity: 1; }
+  58% {
+    opacity: 1;
+    transform: translate(
+      calc(var(--from-x) + var(--to-x) * .58),
+      calc(var(--from-y) + var(--to-y) * .58)
+    ) rotate(240deg) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+      calc(var(--from-x) + var(--to-x)),
+      calc(var(--from-y) + var(--to-y))
+    ) rotate(520deg) scale(.45);
+  }
+}
+@keyframes rb-target-ring {
+  0% { opacity: .9; r: 25px; stroke-width: 5; }
+  100% { opacity: 0; r: 43px; stroke-width: 1; }
+}
+@keyframes rb-target-flash {
+  0% { filter: drop-shadow(0 0 0 rgba(255,255,255,0)); }
+  35% { filter: drop-shadow(0 0 10px rgba(246,180,90,.95)); }
+  100% { filter: none; }
+}
+@keyframes rb-mascot-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb-mascot, .rb-recolor-target, .rb-target-pulse, .rb-projectile {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
