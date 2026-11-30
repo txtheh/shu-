@@ -1,5 +1,7 @@
 
 #include <iostream>
+#include <sstream>
+#include <string>
 
 class RBTree {
 private:
@@ -237,6 +239,21 @@ private:
         delete node;
     }
 
+    void serialize(Node* node, std::ostringstream& output) const {
+        if (node == nil) {
+            output << "null";
+            return;
+        }
+
+        output << "{\"value\":" << node->value
+               << ",\"color\":\"" << (node->color == RED ? "RED" : "BLACK")
+               << "\",\"left\":";
+        serialize(node->left, output);
+        output << ",\"right\":";
+        serialize(node->right, output);
+        output << "}";
+    }
+
 public:
     RBTree() {
         nil = new Node(0, BLACK, nullptr);
@@ -343,4 +360,17 @@ public:
         printInOrder(root);
         std::cout << '\n';
     }
+
+    void clearTree() {
+        clear(root);
+        root = nil;
+        nil->parent = nil;
+    }
+
+    std::string getVisualization() const {
+        std::ostringstream output;
+        serialize(root, output);
+        return output.str();
+    }
+
 };
