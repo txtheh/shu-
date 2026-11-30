@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import './App.css'
 
 type TreeName = 'BST' | 'AVL' | 'Red-Black' | 'Treap' | 'Splay' | 'B-Tree'
@@ -360,6 +361,7 @@ function TreeCanvas({ root, selected, tree, zoom, colorEvents, onSelect, onWheel
                         'node-circle',
                         selected === node.value ? 'selected' : '',
                         tree === 'Red-Black' && node.color === 'RED' ? 'rb-red' : '',
+                        activeColorEvent?.value === node.value ? 'rb-recolor-target' : '',
                       ].filter(Boolean).join(' ')}
                     />
                     <text x={node.x} y={node.y + 5} className="node-label">{node.value}</text>
@@ -409,7 +411,7 @@ function TreeCanvas({ root, selected, tree, zoom, colorEvents, onSelect, onWheel
                           '--from-y': '260px',
                           '--to-x': `${targetX - 112}px`,
                           '--to-y': `${targetY - 260}px`,
-                        } as React.CSSProperties}
+                        } as CSSProperties}
                       >
                         {activeColorEvent.color === 'RED' ? (
                           <g className="rb-strawberry">
