@@ -100,8 +100,6 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
 }) {
   const canvasRef = useRef<HTMLDivElement | null>(null)
   const wheelCallback = useRef(onWheel)
-  const [scrollPosition, setScrollPosition] = useState({ left: 0, top: 0 })
-  const [scrollLimits, setScrollLimits] = useState({ left: 0, top: 0 })
 
   useEffect(() => {
     wheelCallback.current = onWheel
@@ -200,25 +198,6 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
     return { width, height, binaryNodes, bNodes: [] as BTreePosition[], edges }
   }, [root, tree])
 
-  useEffect(() => {
-    const element = canvasRef.current
-    if (!element) return
-
-    const updateLimits = () => {
-      setScrollLimits({
-        left: Math.max(0, element.scrollWidth - element.clientWidth),
-        top: Math.max(0, element.scrollHeight - element.clientHeight),
-      })
-      setScrollPosition({ left: element.scrollLeft, top: element.scrollTop })
-    }
-
-    updateLimits()
-    const observer = new ResizeObserver(updateLimits)
-    observer.observe(element)
-    if (element.firstElementChild) observer.observe(element.firstElementChild)
-    return () => observer.disconnect()
-  }, [layout.width, layout.height, zoom])
-
   if (!root) {
     return (
       <div className="empty-tree">
@@ -234,14 +213,6 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
       <div
         className="canvas-scroll"
         ref={canvasRef}
-        onScroll={event => {
-          const element = event.currentTarget
-          setScrollPosition({ left: element.scrollLeft, top: element.scrollTop })
-          setScrollLimits({
-            left: Math.max(0, element.scrollWidth - element.clientWidth),
-            top: Math.max(0, element.scrollHeight - element.clientHeight),
-          })
-        }}
       >
         <div
           className="tree-zoom-layer"
@@ -340,42 +311,6 @@ function TreeCanvas({ root, selected, tree, zoom, onSelect, onWheel }: {
                 ))}
           </svg>
         </div>
-      </div>
-      <div className="tree-sliders">
-        <label className="tree-slider-label">
-          <span>Horizontal</span>
-          <input
-            aria-label="Move tree horizontally"
-            type="range"
-            min="0"
-            max={scrollLimits.left}
-            step="1"
-            value={Math.min(scrollPosition.left, scrollLimits.left)}
-            disabled={scrollLimits.left === 0}
-            onChange={event => {
-              const left = Number(event.target.value)
-              if (canvasRef.current) canvasRef.current.scrollLeft = left
-              setScrollPosition(position => ({ ...position, left }))
-            }}
-          />
-        </label>
-        <label className="tree-slider-label">
-          <span>Vertical</span>
-          <input
-            aria-label="Move tree vertically"
-            type="range"
-            min="0"
-            max={scrollLimits.top}
-            step="1"
-            value={Math.min(scrollPosition.top, scrollLimits.top)}
-            disabled={scrollLimits.top === 0}
-            onChange={event => {
-              const top = Number(event.target.value)
-              if (canvasRef.current) canvasRef.current.scrollTop = top
-              setScrollPosition(position => ({ ...position, top }))
-            }}
-          />
-        </label>
       </div>
     </div>
   )
@@ -496,28 +431,6 @@ function App() {
     }
   }
 
-  const clearTree = async () => {
-    const ok = await updateState({ action: 'reset', tree: activeTree })
-    if (ok) {
-      setSelected(null)
-      setDeletePrompt(false)
-      setMessage(engineState?.synchronized ? 'All synchronized trees cleared.' : `${activeTree} cleared.`)
-    }
-  }
-
-  const changeSync = async () => {
-    if (!engineState) return
-    const enabled = !engineState.synchronized
-    const ok = await updateState({ action: 'sync', enabled })
-    if (ok) {
-      setSelected(null)
-      setDeletePrompt(false)
-      setMessage(enabled
-        ? 'Trees synchronized. All existing keys were merged.'
-        : 'Synchronization disabled. Trees can now change independently.')
-    }
-  }
-
   const changeZoom = (value: number) => {
     setZoom(Math.min(2.5, Math.max(0.4, Number(value.toFixed(2)))))
   }
@@ -537,17 +450,6 @@ function App() {
 
   return (
     <main className="app-shell">
-      <header className="topbar">
-        <a className="brand" href="#" aria-label="TreeLab home">
-          <span className="brand-mark"><i /><i /><i /></span>
-          <span>TREE<span className="brand-light">LAB</span></span>
-        </a>
-        <div className="topbar-center"><span className="live-dot" /> DATA STRUCTURES LAB</div>
-        <div className="topbar-right">
-          <span className="status-pill"><span /> C++ ENGINE · 6 TREES</span>
-          <span className="avatar">TL</span>
-        </div>
-      </header>
 
       <section className="page-intro">
         <div>
@@ -555,7 +457,6 @@ function App() {
           <h1>Explore tree structures.</h1>
           <p>Build, inspect, and understand how different search trees work.</p>
         </div>
-        <div className="intro-index"><span>CONNECTED TREES</span><strong>06 <i>/ 06</i></strong></div>
       </section>
 
       <nav className="tree-tabs" aria-label="Choose a tree structure">
@@ -589,7 +490,6 @@ function App() {
 
           <section className="operation-section">
             <label htmlFor="key-input">INSERT KEY</label>
-            <p>Add a new value to your tree.</p>
             <input
               id="key-input"
               type="number"
@@ -608,7 +508,6 @@ function App() {
 
           <section className="operation-section">
             <label>DELETE KEY</label>
-            <p>Select a key in the visualization first.</p>
             <div className={selected === null ? 'selected-key empty' : 'selected-key'}>
               <span className="selected-key-symbol">◉</span>
               <span>{selected === null ? 'No key selected' : `Key ${selected} selected`}</span>
@@ -627,48 +526,28 @@ function App() {
 
           <section className="operation-section">
             <label htmlFor="random-count">RANDOM INSERTION</label>
-            <p>Generate multiple unique keys.</p>
             <div className="random-row">
               <input id="random-count" type="number" min="1" max="100" value={randomCount} disabled={busy} onChange={event => setRandomCount(event.target.value)} />
               <button className="secondary-button" disabled={busy || !engineState} onClick={() => void addRandom()}>Generate</button>
             </div>
-            <span className="field-hint">From 1 to 100 values per action.</span>
           </section>
 
-          <div className="panel-divider" />
-
-          <section className="sync-section">
-            <div><strong>Shared keys</strong><span>{engineState?.synchronized ? 'Changes update all six trees' : 'Changes affect the selected tree only'}</span></div>
-            <button className={engineState?.synchronized ? 'sync-toggle enabled' : 'sync-toggle'} disabled={busy || !engineState} onClick={() => void changeSync()} aria-label="Toggle tree synchronization"><i /></button>
-          </section>
 
           <div className="panel-bottom">
-            <button className="clear-button" disabled={busy || !engineState} onClick={() => void clearTree()}>↻ &nbsp;Clear tree</button>
             {backendError && <div className="backend-error">{backendError}</div>}
             <div className="message-box"><span>i</span>{message}</div>
           </div>
         </aside>
 
         <section className="visual-column">
-          <div className="tree-title-row">
-            <div>
-              <div className="eyebrow">CURRENT STRUCTURE / {activeTree.toUpperCase()}</div>
-              <h2>{activeTree === 'BST' ? 'Binary Search Tree' : activeTree === 'B-Tree' ? 'B-Tree · T = 2' : `${activeTree} Tree`}</h2>
-              <p>{descriptions[activeTree]}</p>
-            </div>
-            <span className="canvas-status"><i /> {busy ? 'UPDATING' : 'C++ READY'}</span>
-          </div>
-
           <div className="stats-row">
             <div className="stat-card"><span>TOTAL KEYS</span><strong>{stats.count.toString().padStart(2, '0')}</strong><small>Unique keys</small></div>
             <div className="stat-card"><span>TREE HEIGHT</span><strong>{stats.height.toString().padStart(2, '0')}</strong><small>Number of levels</small></div>
             <div className="stat-card"><span>ROOT</span><strong className="root-value">{root ? (Array.isArray(root.keys) ? root.keys.join(' · ') : root.value) : '—'}</strong><small>Top-level key{activeTree === 'B-Tree' ? 's' : ''}</small></div>
-            <div className="stat-card"><span>STRUCTURE</span><strong className="stat-tag">{activeTree === 'B-Tree' ? 'T = 2' : activeTree.toUpperCase()}</strong><small>{activeTree === 'BST' ? 'Not self-balancing' : 'Self-balancing / adjusting'}</small></div>
           </div>
 
           <section className="visual-card">
             <div className="visual-card-header">
-              <div><h3>Tree visualization</h3><p>Click a key to select it · Scroll to move · Ctrl + scroll to zoom</p></div>
               <div className="zoom-controls">
                 <button disabled={zoom <= 0.4} onClick={() => changeZoom(zoom - 0.1)} aria-label="Zoom out">−</button>
                 <span>{Math.round(zoom * 100)}%</span>
@@ -695,13 +574,6 @@ function App() {
                 />
               )}
             </div>
-            <div className="visual-legend">
-              {activeTree === 'B-Tree'
-                ? <span><i className="btree-legend" /> Multi-key node</span>
-                : <><span><i className="legend-node" /> Tree node</span><span><i className="legend-edge" /> Connection</span></>}
-              {activeTree === 'Red-Black' && <><span><i className="rb-legend-red" /> Red</span><span><i className="rb-legend-black" /> Black</span></>}
-              <span className="zoom-note">Zoom: 40%–250%</span>
-            </div>
           </section>
 
           <section className="sequence-card">
@@ -719,7 +591,6 @@ function App() {
         </section>
       </main>
 
-      <footer className="page-footer"><span>TREELAB <i>/ INTERACTIVE DATA STRUCTURES</i></span><span>DESIGNED TO MAKE STRUCTURES VISIBLE</span></footer>
     </main>
   )
 }
