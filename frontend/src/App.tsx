@@ -53,9 +53,9 @@ type ProjectileStyle = CSSProperties & {
   '--to-y': string
 }
 
-const SNOW_KING_IMAGE = 'https://www.mixuemexico.com/images/snowking-hips.png'
-const STRAWBERRY_IMAGE = 'https://images.rawpixel.com/image_png_social_square/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZnJzdHJhd2JlcnJ5X3JlZF9kZWxpY2lvdXNfc3dlZXQtaW1hZ2Utam9iNjIxXzEucG5n.png'
-const CHOCOLATE_IMAGE = 'https://imagemo.fsn1.your-objectstorage.com/images/2024/05/22/preview_664dc539902771716372793.png'
+const SNOW_KING_IMAGE = 'https://mymixues.oss-ap-southeast-1.aliyuncs.com/uploads/images/202508/9d480354bc675ef4ed43ab456ef7a17b.png'
+const STRAWBERRY_IMAGE = 'https://upload.wikimedia.org/wikipedia/commons/8/86/Strawberry_%28transparent_background%29.png'
+const CHOCOLATE_IMAGE = 'https://upload.wikimedia.org/wikipedia/commons/8/8b/Chocolate_bar.png'
 
 const treeTabs: { name: TreeName; available: boolean }[] = [
   { name: 'BST', available: true },
