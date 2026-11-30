@@ -1,5 +1,6 @@
 
 #include <iostream>
+#include <cstddef>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -199,7 +200,7 @@ private:
                         sibling = node->parent->right;
                     }
 
-                    sibling->color = node->parent->color;
+                    setColor(sibling, node->parent->color);
                     setColor(node->parent, BLACK);
                     setColor(sibling->right, BLACK);
                     leftRotate(node->parent);
@@ -229,7 +230,7 @@ private:
                         sibling = node->parent->left;
                     }
 
-                    sibling->color = node->parent->color;
+                    setColor(sibling, node->parent->color);
                     setColor(node->parent, BLACK);
                     setColor(sibling->left, BLACK);
                     rightRotate(node->parent);
