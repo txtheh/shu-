@@ -401,14 +401,14 @@ function TreeCanvas({ root, selected, tree, zoom, colorEvents, onSelect, onWheel
                         cx={targetX}
                         cy={targetY}
                         r="34"
-                        className="rb-target-pulse"
+                        className={activeColorEvent.color === 'RED' ? 'rb-target-pulse strawberry-pulse' : 'rb-target-pulse chocolate-pulse'}
                       />
                       <g
                         key={activeColorEvent.animationId}
                         className="rb-projectile"
                         style={{
                           '--from-x': '112px',
-                          '--from-y': '260px',
+                          '--from-y': '300px',
                           '--to-x': `${targetX - 112}px`,
                           '--to-y': `${targetY - 260}px`,
                         } as CSSProperties}
