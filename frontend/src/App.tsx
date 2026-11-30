@@ -46,6 +46,13 @@ type BTreePosition = {
   width: number
 }
 
+type ProjectileStyle = CSSProperties & {
+  '--from-x': string
+  '--from-y': string
+  '--to-x': string
+  '--to-y': string
+}
+
 const treeTabs: { name: TreeName; available: boolean }[] = [
   { name: 'BST', available: true },
   { name: 'AVL', available: true },
@@ -411,7 +418,7 @@ function TreeCanvas({ root, selected, tree, zoom, colorEvents, onSelect, onWheel
                           '--from-y': '300px',
                           '--to-x': `${targetX - 112}px`,
                           '--to-y': `${targetY - 300}px`,
-                        } as CSSProperties}
+                        } as ProjectileStyle}
                       >
                         {activeColorEvent.color === 'RED' ? (
                           <g className="rb-strawberry">
