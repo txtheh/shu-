@@ -410,7 +410,7 @@ function TreeCanvas({ root, selected, tree, zoom, colorEvents, onSelect, onWheel
                           '--from-x': '112px',
                           '--from-y': '300px',
                           '--to-x': `${targetX - 112}px`,
-                          '--to-y': `${targetY - 260}px`,
+                          '--to-y': `${targetY - 300}px`,
                         } as CSSProperties}
                       >
                         {activeColorEvent.color === 'RED' ? (
