@@ -2,6 +2,8 @@
 #include <iostream>
 #include <vector>
 #include <algorithm>
+#include <sstream>
+#include <string>
 
 class BTree {
 private:
@@ -279,6 +281,26 @@ private:
         delete node;
     }
 
+    void serialize(Node* node, std::ostringstream& output) const {
+        if (node == nullptr) {
+            output << "null";
+            return;
+        }
+
+        output << "{\"leaf\":" << (node->leaf ? "true" : "false") << ",\"keys\":[";
+        for (size_t i = 0; i < node->keys.size(); i++) {
+            if (i > 0) output << ",";
+            output << node->keys[i];
+        }
+
+        output << "],\"children\":[";
+        for (size_t i = 0; i < node->children.size(); i++) {
+            if (i > 0) output << ",";
+            serialize(node->children[i], output);
+        }
+        output << "]}";
+    }
+
 public:
     BTree() {
         root = nullptr;
@@ -341,4 +363,16 @@ public:
         printInOrder(root);
         std::cout << '\n';
     }
+
+    void clearTree() {
+        clear(root);
+        root = nullptr;
+    }
+
+    std::string getVisualization() const {
+        std::ostringstream output;
+        serialize(root, output);
+        return output.str();
+    }
+
 };
