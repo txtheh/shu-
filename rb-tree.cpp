@@ -1,0 +1,346 @@
+
+#include <iostream>
+
+class RBTree {
+private:
+    enum Color {
+        RED,
+        BLACK
+    };
+
+    struct Node {
+        int value;
+        Color color;
+        Node* left;
+        Node* right;
+        Node* parent;
+
+        Node(int value, Color color, Node* nil) {
+            this->value = value;
+            this->color = color;
+            left = nil;
+            right = nil;
+            parent = nil;
+        }
+    };
+
+    Node* nil;
+    Node* root;
+
+    void leftRotate(Node* node) {
+        Node* rightChild = node->right;
+        node->right = rightChild->left;
+
+        if (rightChild->left != nil) {
+            rightChild->left->parent = node;
+        }
+
+        rightChild->parent = node->parent;
+
+        if (node->parent == nil) {
+            root = rightChild;
+        } else if (node == node->parent->left) {
+            node->parent->left = rightChild;
+        } else {
+            node->parent->right = rightChild;
+        }
+
+        rightChild->left = node;
+        node->parent = rightChild;
+    }
+
+    void rightRotate(Node* node) {
+        Node* leftChild = node->left;
+        node->left = leftChild->right;
+
+        if (leftChild->right != nil) {
+            leftChild->right->parent = node;
+        }
+
+        leftChild->parent = node->parent;
+
+        if (node->parent == nil) {
+            root = leftChild;
+        } else if (node == node->parent->right) {
+            node->parent->right = leftChild;
+        } else {
+            node->parent->left = leftChild;
+        }
+
+        leftChild->right = node;
+        node->parent = leftChild;
+    }
+
+    void insertFixup(Node* node) {
+        while (node->parent->color == RED) {
+            if (node->parent == node->parent->parent->left) {
+                Node* uncle = node->parent->parent->right;
+
+                if (uncle->color == RED) {
+                    node->parent->color = BLACK;
+                    uncle->color = BLACK;
+                    node->parent->parent->color = RED;
+                    node = node->parent->parent;
+                } else {
+                    if (node == node->parent->right) {
+                        node = node->parent;
+                        leftRotate(node);
+                    }
+
+                    node->parent->color = BLACK;
+                    node->parent->parent->color = RED;
+                    rightRotate(node->parent->parent);
+                }
+            } else {
+                Node* uncle = node->parent->parent->left;
+
+                if (uncle->color == RED) {
+                    node->parent->color = BLACK;
+                    uncle->color = BLACK;
+                    node->parent->parent->color = RED;
+                    node = node->parent->parent;
+                } else {
+                    if (node == node->parent->left) {
+                        node = node->parent;
+                        rightRotate(node);
+                    }
+
+                    node->parent->color = BLACK;
+                    node->parent->parent->color = RED;
+                    leftRotate(node->parent->parent);
+                }
+            }
+        }
+
+        root->color = BLACK;
+    }
+
+    Node* findNode(int value) const {
+        Node* node = root;
+
+        while (node != nil && node->value != value) {
+            if (value < node->value) {
+                node = node->left;
+            } else {
+                node = node->right;
+            }
+        }
+
+        return node;
+    }
+
+    Node* findMin(Node* node) const {
+        while (node->left != nil) {
+            node = node->left;
+        }
+
+        return node;
+    }
+
+    void transplant(Node* first, Node* second) {
+        if (first->parent == nil) {
+            root = second;
+        } else if (first == first->parent->left) {
+            first->parent->left = second;
+        } else {
+            first->parent->right = second;
+        }
+
+        second->parent = first->parent;
+    }
+
+    void eraseFixup(Node* node) {
+        while (node != root && node->color == BLACK) {
+            if (node == node->parent->left) {
+                Node* sibling = node->parent->right;
+
+                if (sibling->color == RED) {
+                    sibling->color = BLACK;
+                    node->parent->color = RED;
+                    leftRotate(node->parent);
+                    sibling = node->parent->right;
+                }
+
+                if (sibling->left->color == BLACK &&
+                    sibling->right->color == BLACK) {
+                    if (sibling != nil) {
+                        sibling->color = RED;
+                    }
+                    node = node->parent;
+                } else {
+                    if (sibling->right->color == BLACK) {
+                        sibling->left->color = BLACK;
+                        sibling->color = RED;
+                        rightRotate(sibling);
+                        sibling = node->parent->right;
+                    }
+
+                    sibling->color = node->parent->color;
+                    node->parent->color = BLACK;
+                    sibling->right->color = BLACK;
+                    leftRotate(node->parent);
+                    node = root;
+                }
+            } else {
+                Node* sibling = node->parent->left;
+
+                if (sibling->color == RED) {
+                    sibling->color = BLACK;
+                    node->parent->color = RED;
+                    rightRotate(node->parent);
+                    sibling = node->parent->left;
+                }
+
+                if (sibling->right->color == BLACK &&
+                    sibling->left->color == BLACK) {
+                    if (sibling != nil) {
+                        sibling->color = RED;
+                    }
+                    node = node->parent;
+                } else {
+                    if (sibling->left->color == BLACK) {
+                        sibling->right->color = BLACK;
+                        sibling->color = RED;
+                        leftRotate(sibling);
+                        sibling = node->parent->left;
+                    }
+
+                    sibling->color = node->parent->color;
+                    node->parent->color = BLACK;
+                    sibling->left->color = BLACK;
+                    rightRotate(node->parent);
+                    node = root;
+                }
+            }
+        }
+
+        node->color = BLACK;
+    }
+
+    void printInOrder(Node* node) const {
+        if (node == nil) {
+            return;
+        }
+
+        printInOrder(node->left);
+        std::cout << node->value << ' ';
+        printInOrder(node->right);
+    }
+
+    void clear(Node* node) {
+        if (node == nil) {
+            return;
+        }
+
+        clear(node->left);
+        clear(node->right);
+        delete node;
+    }
+
+public:
+    RBTree() {
+        nil = new Node(0, BLACK, nullptr);
+        nil->left = nil;
+        nil->right = nil;
+        nil->parent = nil;
+        root = nil;
+    }
+
+    ~RBTree() {
+        clear(root);
+        delete nil;
+    }
+
+    RBTree(const RBTree&) = delete;
+    RBTree& operator=(const RBTree&) = delete;
+
+    void insert(int value) {
+        Node* parent = nil;
+        Node* current = root;
+
+        while (current != nil) {
+            parent = current;
+
+            if (value == current->value) {
+                return;
+            }
+
+            if (value < current->value) {
+                current = current->left;
+            } else {
+                current = current->right;
+            }
+        }
+
+        Node* node = new Node(value, RED, nil);
+        node->parent = parent;
+
+        if (parent == nil) {
+            root = node;
+        } else if (value < parent->value) {
+            parent->left = node;
+        } else {
+            parent->right = node;
+        }
+
+        insertFixup(node);
+    }
+
+    void erase(int value) {
+        Node* node = findNode(value);
+
+        if (node == nil) {
+            return;
+        }
+
+        Node* moved = node;
+        Color originalColor = moved->color;
+        Node* child;
+
+        if (node->left == nil) {
+            child = node->right;
+            transplant(node, node->right);
+        } else if (node->right == nil) {
+            child = node->left;
+            transplant(node, node->left);
+        } else {
+            moved = findMin(node->right);
+            originalColor = moved->color;
+            child = moved->right;
+
+            if (moved->parent == node) {
+                child->parent = moved;
+            } else {
+                transplant(moved, moved->right);
+                moved->right = node->right;
+                moved->right->parent = moved;
+            }
+
+            transplant(node, moved);
+            moved->left = node->left;
+            moved->left->parent = moved;
+            moved->color = node->color;
+        }
+
+        delete node;
+
+        if (originalColor == BLACK) {
+            eraseFixup(child);
+        }
+
+        if (root != nil) {
+            root->parent = nil;
+        }
+
+        nil->parent = nil;
+    }
+
+    bool find(int value) const {
+        return findNode(value) != nil;
+    }
+
+    void printInOrder() const {
+        printInOrder(root);
+        std::cout << '\n';
+    }
+};
