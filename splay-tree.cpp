@@ -1,5 +1,7 @@
 
 #include <iostream>
+#include <sstream>
+#include <string>
 
 class SplayTree {
 private:
@@ -108,6 +110,19 @@ private:
         clear(node->left);
         clear(node->right);
         delete node;
+    }
+
+    void serialize(Node* node, std::ostringstream& output) const {
+        if (node == nullptr) {
+            output << "null";
+            return;
+        }
+
+        output << "{\"value\":" << node->value << ",\"left\":";
+        serialize(node->left, output);
+        output << ",\"right\":";
+        serialize(node->right, output);
+        output << "}";
     }
 
 public:
@@ -257,4 +272,16 @@ public:
         printInOrder(root);
         std::cout << '\n';
     }
+
+    void clearTree() {
+        clear(root);
+        root = nullptr;
+    }
+
+    std::string getVisualization() const {
+        std::ostringstream output;
+        serialize(root, output);
+        return output.str();
+    }
+
 };
