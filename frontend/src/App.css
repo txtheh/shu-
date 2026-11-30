@@ -330,7 +330,7 @@ button:focus-visible, input:focus-visible, .tree-node:focus-visible { outline: 2
   100% { filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rb-mascot, .rb-recolor-target, .rb-target-pulse, .rb-projectile {
+  .rb-recolor-target, .rb-target-pulse, .rb-projectile {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
   }
