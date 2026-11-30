@@ -220,3 +220,55 @@ button:focus-visible, input:focus-visible, .tree-node:focus-visible { outline: 2
 @media (max-width: 760px) {
   .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* Tree-specific visualization styles */
+.node-circle.rb-red {
+  fill: #c94f5d;
+  stroke: #8d2937;
+}
+.node-circle.rb-red.selected {
+  fill: #e27b86;
+  stroke: #7a2330;
+}
+.btree-block {
+  fill: #10243d;
+  stroke: #688db9;
+  stroke-width: 2.5;
+}
+.btree-key-cell {
+  fill: #1b3858;
+  stroke: #496d96;
+  stroke-width: 1;
+  cursor: pointer;
+}
+.btree-key-cell:hover {
+  fill: #315a83;
+}
+.btree-key-cell.selected {
+  fill: #a9c7ec;
+  stroke: #e0edfb;
+  stroke-width: 2;
+}
+.btree-key-label {
+  fill: #f4f7fb;
+  text-anchor: middle;
+  font: 600 13px var(--mono);
+  pointer-events: none;
+}
+.btree-key:focus-visible { outline: none; }
+.btree-legend {
+  width: 15px;
+  height: 9px;
+  border: 1px solid #8eafd8;
+  border-radius: 2px;
+  background: #315a83;
+}
+.rb-legend-red, .rb-legend-black {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.rb-legend-red { background: #c94f5d; }
+.rb-legend-black { background: #172f4b; border: 1px solid #8da2bd; }
+.root-value { font-size: 15px !important; }
