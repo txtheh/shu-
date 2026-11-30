@@ -288,13 +288,13 @@ private:
         }
 
         output << "{\"leaf\":" << (node->leaf ? "true" : "false") << ",\"keys\":[";
-        for (size_t i = 0; i < node->keys.size(); i++) {
+        for (std::size_t i = 0; i < node->keys.size(); i++) {
             if (i > 0) output << ",";
             output << node->keys[i];
         }
 
         output << "],\"children\":[";
-        for (size_t i = 0; i < node->children.size(); i++) {
+        for (std::size_t i = 0; i < node->children.size(); i++) {
             if (i > 0) output << ",";
             serialize(node->children[i], output);
         }
