@@ -96,7 +96,8 @@ int main() {
                   << "\"Treap\":" << treap.getVisualization() << ","
                   << "\"Splay\":" << splayTree.getVisualization() << ","
                   << "\"B-Tree\":" << bTree.getVisualization()
-                  << "}}" << std::endl;
+                  << "},\"colorEvents\":" << rbTree.takeColorEventsJSON()
+                  << "}" << std::endl;
     };
 
     int initial[] = {8, 3, 10, 1, 6, 9, 14, 4, 7, 13};
@@ -104,6 +105,8 @@ int main() {
     for (int value : initial) {
         for (int i = 0; i < 6; i++) insertOne(i, value);
     }
+
+    rbTree.takeColorEventsJSON();
 
     std::string line;
 
