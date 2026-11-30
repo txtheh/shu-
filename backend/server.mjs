@@ -115,7 +115,7 @@ const server = createServer(async (request, response) => {
 
     if (request.method === 'POST' && request.url === '/api/operation') {
       const body = await readBody(request)
-      const tree = ['BST', 'AVL', 'Treap'].includes(body.tree) ? body.tree : 'BST'
+      const tree = ['BST', 'AVL', 'Red-Black', 'Treap', 'Splay', 'B-Tree'].includes(body.tree) ? body.tree : 'BST'
       let command = ''
 
       if (body.action === 'insert') {
