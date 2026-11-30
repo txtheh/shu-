@@ -2,6 +2,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 class RBTree {
 private:
@@ -26,8 +27,29 @@ private:
         }
     };
 
+    struct ColorEvent {
+        int value;
+        Color color;
+    };
+
     Node* nil;
     Node* root;
+    std::vector<ColorEvent> colorEvents;
+
+    void setColor(Node* node, Color color) {
+        if (node == nil || node->color == color) {
+            return;
+        }
+
+        node->color = color;
+        colorEvents.push_back({node->value, color});
+    }
+
+    void recordNewColor(Node* node) {
+        if (node != nil) {
+            colorEvents.push_back({node->value, node->color});
+        }
+    }
 
     void leftRotate(Node* node) {
         Node* rightChild = node->right;
@@ -79,9 +101,9 @@ private:
                 Node* uncle = node->parent->parent->right;
 
                 if (uncle->color == RED) {
-                    node->parent->color = BLACK;
-                    uncle->color = BLACK;
-                    node->parent->parent->color = RED;
+                    setColor(node->parent, BLACK);
+                    setColor(uncle, BLACK);
+                    setColor(node->parent->parent, RED);
                     node = node->parent->parent;
                 } else {
                     if (node == node->parent->right) {
@@ -89,17 +111,17 @@ private:
                         leftRotate(node);
                     }
 
-                    node->parent->color = BLACK;
-                    node->parent->parent->color = RED;
+                    setColor(node->parent, BLACK);
+                    setColor(node->parent->parent, RED);
                     rightRotate(node->parent->parent);
                 }
             } else {
                 Node* uncle = node->parent->parent->left;
 
                 if (uncle->color == RED) {
-                    node->parent->color = BLACK;
-                    uncle->color = BLACK;
-                    node->parent->parent->color = RED;
+                    setColor(node->parent, BLACK);
+                    setColor(uncle, BLACK);
+                    setColor(node->parent->parent, RED);
                     node = node->parent->parent;
                 } else {
                     if (node == node->parent->left) {
@@ -107,14 +129,14 @@ private:
                         rightRotate(node);
                     }
 
-                    node->parent->color = BLACK;
-                    node->parent->parent->color = RED;
+                    setColor(node->parent, BLACK);
+                    setColor(node->parent->parent, RED);
                     leftRotate(node->parent->parent);
                 }
             }
         }
 
-        root->color = BLACK;
+        setColor(root, BLACK);
     }
 
     Node* findNode(int value) const {
@@ -157,8 +179,8 @@ private:
                 Node* sibling = node->parent->right;
 
                 if (sibling->color == RED) {
-                    sibling->color = BLACK;
-                    node->parent->color = RED;
+                    setColor(sibling, BLACK);
+                    setColor(node->parent, RED);
                     leftRotate(node->parent);
                     sibling = node->parent->right;
                 }
@@ -166,20 +188,20 @@ private:
                 if (sibling->left->color == BLACK &&
                     sibling->right->color == BLACK) {
                     if (sibling != nil) {
-                        sibling->color = RED;
+                        setColor(sibling, RED);
                     }
                     node = node->parent;
                 } else {
                     if (sibling->right->color == BLACK) {
-                        sibling->left->color = BLACK;
-                        sibling->color = RED;
+                        setColor(sibling->left, BLACK);
+                        setColor(sibling, RED);
                         rightRotate(sibling);
                         sibling = node->parent->right;
                     }
 
                     sibling->color = node->parent->color;
-                    node->parent->color = BLACK;
-                    sibling->right->color = BLACK;
+                    setColor(node->parent, BLACK);
+                    setColor(sibling->right, BLACK);
                     leftRotate(node->parent);
                     node = root;
                 }
@@ -187,8 +209,8 @@ private:
                 Node* sibling = node->parent->left;
 
                 if (sibling->color == RED) {
-                    sibling->color = BLACK;
-                    node->parent->color = RED;
+                    setColor(sibling, BLACK);
+                    setColor(node->parent, RED);
                     rightRotate(node->parent);
                     sibling = node->parent->left;
                 }
@@ -196,27 +218,27 @@ private:
                 if (sibling->right->color == BLACK &&
                     sibling->left->color == BLACK) {
                     if (sibling != nil) {
-                        sibling->color = RED;
+                        setColor(sibling, RED);
                     }
                     node = node->parent;
                 } else {
                     if (sibling->left->color == BLACK) {
-                        sibling->right->color = BLACK;
-                        sibling->color = RED;
+                        setColor(sibling->right, BLACK);
+                        setColor(sibling, RED);
                         leftRotate(sibling);
                         sibling = node->parent->left;
                     }
 
                     sibling->color = node->parent->color;
-                    node->parent->color = BLACK;
-                    sibling->left->color = BLACK;
+                    setColor(node->parent, BLACK);
+                    setColor(sibling->left, BLACK);
                     rightRotate(node->parent);
                     node = root;
                 }
             }
         }
 
-        node->color = BLACK;
+        setColor(node, BLACK);
     }
 
     void printInOrder(Node* node) const {
@@ -300,6 +322,7 @@ public:
             parent->right = node;
         }
 
+        recordNewColor(node);
         insertFixup(node);
     }
 
@@ -336,7 +359,7 @@ public:
             transplant(node, moved);
             moved->left = node->left;
             moved->left->parent = moved;
-            moved->color = node->color;
+            setColor(moved, node->color);
         }
 
         delete node;
@@ -372,5 +395,27 @@ public:
         serialize(root, output);
         return output.str();
     }
+
+
+    std::string takeColorEventsJSON() {
+        std::ostringstream output;
+        output << "[";
+
+        for (std::size_t i = 0; i < colorEvents.size(); i++) {
+            if (i > 0) {
+                output << ",";
+            }
+
+            output << "{\"value\":" << colorEvents[i].value
+                   << ",\"color\":\""
+                   << (colorEvents[i].color == RED ? "RED" : "BLACK")
+                   << "\"}";
+        }
+
+        output << "]";
+        colorEvents.clear();
+        return output.str();
+    }
+
 
 };
