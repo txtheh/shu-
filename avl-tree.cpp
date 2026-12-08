@@ -73,7 +73,6 @@ private:
             }
             return rotateRight(node);
         }
-
         if (factor < -1) {
             if (getBalance(node->right) > 0) {
                 node->right = rotateRight(node->right);
