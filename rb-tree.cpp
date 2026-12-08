@@ -11,7 +11,6 @@ private:
         RED,
         BLACK
     };
-
     struct Node {
         int value;
         Color color;
@@ -26,7 +25,7 @@ private:
             parent = nil;
         }
     };
-    struct ColorEvent {
+    struct ColorEvent { //json
         int value;
         Color color;
     };
@@ -41,7 +40,7 @@ private:
         colorEvents.push_back({node->value, color});
     }
 
-    void recordNewColor(Node* node) {
+    void recordNewColor(Node* node) { //新 цвет
         if (node != nil) {
             colorEvents.push_back({node->value, node->color});
         }
@@ -83,20 +82,20 @@ private:
         node->parent = leftChild;
     }
 
-    void insertFixup(Node* node) {
+    void insertFixup(Node* node) { // после вставки. род - 红
         while (node->parent->color == RED) {
             if (node->parent == node->parent->parent->left) {
-                Node* uncle = node->parent->parent->right;
+                Node* uncle = node->parent->parent->right; // дядя и род в 黑, дед в 红
                 if (uncle->color == RED) {
                     setColor(node->parent, BLACK);
                     setColor(uncle, BLACK);
                     setColor(node->parent->parent, RED);
                     node = node->parent->parent;
-                } else {
+                } else { // дядя 黑, ЛП; поворот род ЛЛ
                     if (node == node->parent->right) {
                         node = node->parent;
                         leftRotate(node);
-                    }
+                    } // ЛЛ, род 黑, дед 红, поворот дед П
                     setColor(node->parent, BLACK);
                     setColor(node->parent->parent, RED);
                     rightRotate(node->parent->parent);
@@ -119,7 +118,7 @@ private:
                 }
             }
         }
-
+        //корень 黑
         setColor(root, BLACK);
     }
 
@@ -142,7 +141,7 @@ private:
         return node;
     }
 
-    void transplant(Node* first, Node* second) {
+    void transplant(Node* first, Node* second) { // переезд
         if (first->parent == nil) {
             root = second;
         } else if (first == first->parent->left) {
@@ -153,30 +152,29 @@ private:
         second->parent = first->parent;
     }
 
-    void eraseFixup(Node* node) {
+    void eraseFixup(Node* node) { //правила удаления
         while (node != root && node->color == BLACK) {
             if (node == node->parent->left) {
                 Node* sibling = node->parent->right;
-                if (sibling->color == RED) {
-                    setColor(sibling, BLACK);
+                if (sibling->color == RED) { //брат - 红
+                    setColor(sibling, BLACK); // перекрас в 黑
                     setColor(node->parent, RED);
                     leftRotate(node->parent);
                     sibling = node->parent->right;
                 }
-                if (sibling->left->color == BLACK &&
-                    sibling->right->color == BLACK) {
-                    if (sibling != nil) {
+                if (sibling->left->color == BLACK && sibling->right->color == BLACK) {
+                    if (sibling != nil) { // перекрас в 红
                         setColor(sibling, RED);
                     }
                     node = node->parent;
                 } else {
                     if (sibling->right->color == BLACK) {
-                        setColor(sibling->left, BLACK);
+                        setColor(sibling->left, BLACK); // брат 黑， ближ плем - 红, ближ плем - 黑
                         setColor(sibling, RED);
                         rightRotate(sibling);
                         sibling = node->parent->right;
                     }
-                    setColor(sibling, node->parent->color);
+                    setColor(sibling, node->parent->color); // дальн плем - 红, род - 黑, дальн плем - 黑
                     setColor(node->parent, BLACK);
                     setColor(sibling->right, BLACK);
                     leftRotate(node->parent);
