@@ -261,8 +261,6 @@ function TreeCanvas({ root, selected, tree, zoom, colorEvents, onSelect, onWheel
         {tree === 'Red-Black' && (
           <img className="rb-mascot-empty-photo" src={SNOW_KING_IMAGE} alt="MIXUE Snow King" />
         )}
-        <strong>Your tree is empty</strong>
-        <span>Insert a key from the left panel to start building your {tree} tree.</span>
       </div>
     )
   }
@@ -449,7 +447,6 @@ function App() {
   const [keyInput, setKeyInput] = useState('')
   const [randomCount, setRandomCount] = useState('5')
   const [selected, setSelected] = useState<number | null>(null)
-  const [deletePrompt, setDeletePrompt] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('Select a node or insert a key to explore the tree.')
@@ -510,29 +507,21 @@ function App() {
     if (ok) {
       setSelected(value)
       setKeyInput('')
-      setDeletePrompt(false)
       setMessage(engineState?.synchronized
         ? `Key ${value} inserted into all six trees.`
         : `Key ${value} inserted into ${activeTree}.`)
     }
   }
 
-  const askDelete = () => {
+  const deleteSelected = async () => {
     if (selected === null || !values.includes(selected)) {
       setMessage('Select a key in the visualization first.')
       return
     }
-    setDeletePrompt(true)
-    setMessage(`Confirm that you want to delete key ${selected}.`)
-  }
-
-  const confirmDelete = async () => {
-    if (selected === null) return
     const deleted = selected
     const ok = await updateState({ action: 'erase', tree: activeTree, value: deleted })
     if (ok) {
       setSelected(null)
-      setDeletePrompt(false)
       setMessage(`Key ${deleted} deleted.`)
     }
   }
@@ -541,7 +530,6 @@ function App() {
     const ok = await updateState({ action: 'reset', tree: activeTree })
     if (ok) {
       setSelected(null)
-      setDeletePrompt(false)
       setMessage(engineState?.synchronized
         ? 'All synchronized trees cleared.'
         : `${activeTree} cleared.`)
@@ -550,8 +538,8 @@ function App() {
 
   const addRandom = async () => {
     const amount = Number(randomCount)
-    if (!Number.isInteger(amount) || amount < 1 || amount > 100) {
-      setMessage('Choose a number between 1 and 100.')
+    if (!Number.isInteger(amount) || amount < 1 || amount > 1500) {
+      setMessage('Choose a number between 1 and 1,500.')
       return
     }
     const used = new Set(values)
@@ -566,7 +554,6 @@ function App() {
     const ok = await updateState({ action: 'insertBatch', tree: activeTree, values: generated })
     if (ok) {
       setSelected(null)
-      setDeletePrompt(false)
       setMessage(`Added ${generated.length} random keys.`)
     }
   }
@@ -584,13 +571,12 @@ function App() {
 
       <section className="page-intro">
         <div>
-          <div className="eyebrow">树 <span>·</span> FORMULA 1 <span>·</span> MCLAREN</div>
-          <h1>Oscar Piastri <span className="hero-versus">vs.</span> Mixue</h1>
+          <div className="eyebrow">树</div>
+          <h1>先生</h1>
         </div>
       </section>
 
       <nav className="tree-tabs" aria-label="Choose a tree structure">
-        <span className="tabs-label">STRUCTURE</span>
         {treeTabs.map((tab, index) => (
           <button
             key={tab.name}
@@ -601,7 +587,6 @@ function App() {
               setActiveTree(tab.name)
               setColorEvents([])
               setSelected(null)
-              setDeletePrompt(false)
               setZoom(1)
               setMessage(`${tab.name} selected. This view uses the C++ implementation.`)
             }}
@@ -643,14 +628,7 @@ function App() {
               <span className="selected-key-symbol">◉</span>
               <span>{selected === null ? 'No key selected' : `Key ${selected} selected`}</span>
             </div>
-            {!deletePrompt ? (
-              <button className="delete-button" disabled={busy || selected === null} onClick={askDelete}>Delete selected</button>
-            ) : (
-              <div className="delete-confirm">
-                <span>Delete key {selected}?</span>
-                <div><button onClick={() => setDeletePrompt(false)}>Cancel</button><button disabled={busy} onClick={() => void confirmDelete()}>Confirm</button></div>
-              </div>
-            )}
+            <button className="delete-button" disabled={busy || selected === null} onClick={() => void deleteSelected()}>Delete selected</button>
           </section>
 
           <div className="panel-divider" />
@@ -658,7 +636,7 @@ function App() {
           <section className="operation-section">
             <label htmlFor="random-count">RANDOM INSERTION</label>
             <div className="random-row">
-              <input id="random-count" type="number" min="1" max="100" value={randomCount} disabled={busy} onChange={event => setRandomCount(event.target.value)} />
+              <input id="random-count" type="number" min="1" max="1500" value={randomCount} disabled={busy} onChange={event => setRandomCount(event.target.value)} />
               <button className="secondary-button" disabled={busy || !engineState} onClick={() => void addRandom()}>Generate</button>
             </div>
           </section>
@@ -702,26 +680,13 @@ function App() {
                   onWheel={handleWheel}
                   onSelect={value => {
                     setSelected(value)
-                    setDeletePrompt(false)
-                    setMessage(`Key ${value} selected. Confirm deletion from the panel when ready.`)
+                    setMessage(`Key ${value} selected. Press Delete selected to remove it.`)
                   }}
                 />
               )}
             </div>
           </section>
 
-          <section className="sequence-card">
-            <div className="sequence-heading"><div><h3>In-order traversal</h3><p>Keys in ascending order</p></div><span>{values.length} KEYS</span></div>
-            <div className="sequence-values">
-              {values.length ? values.map(value => (
-                <button key={value} className={selected === value ? 'sequence-value selected-value' : 'sequence-value'} onClick={() => {
-                  setSelected(value)
-                  setDeletePrompt(false)
-                  setMessage(`Key ${value} selected.`)
-                }}>{value}</button>
-              )) : <span className="sequence-empty">No keys in the tree yet.</span>}
-            </div>
-          </section>
         </section>
       </main>
 
