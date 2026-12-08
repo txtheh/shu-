@@ -452,6 +452,7 @@ function App() {
   const [message, setMessage] = useState('Select a node to explore the tree.')
   const [backendError, setBackendError] = useState('')
   const [colorEvents, setColorEvents] = useState<ColorEvent[]>([])
+  const rbAudioRef = useRef<HTMLAudioElement | null>(null)
 
   const root = engineState?.trees[activeTree] ?? null
   const values = useMemo(() => collectInOrder(root), [root])
@@ -566,8 +567,28 @@ function App() {
     changeZoom(zoom * (direction < 0 ? 1.1 : 0.9))
   }
 
+  const selectTree = (nextTree: TreeName) => {
+    const audio = rbAudioRef.current
+    if (audio) {
+      audio.pause()
+      audio.currentTime = 0
+      if (nextTree === 'Red-Black') {
+        audio.volume = 0.35
+        void audio.play().catch(() => {
+          setMessage('Could not play the music. Check frontend/public/audio/rb-theme.m4a.')
+        })
+      }
+    }
+    setActiveTree(nextTree)
+    setColorEvents([])
+    setSelected(null)
+    setZoom(1)
+    setMessage(`${nextTree} selected. This view uses the C++ implementation.`)
+  }
+
   return (
     <main className="app-shell">
+      <audio ref={rbAudioRef} src="/audio/rb-theme.m4a" loop preload="auto" />
 
       <section className="page-intro">
         <div>
@@ -584,11 +605,7 @@ function App() {
             className={activeTree === tab.name ? 'tree-tab active' : 'tree-tab'}
             onClick={() => {
               if (!tab.available) return
-              setActiveTree(tab.name)
-              setColorEvents([])
-              setSelected(null)
-              setZoom(1)
-              setMessage(`${tab.name} selected. This view uses the C++ implementation.`)
+              selectTree(tab.name)
             }}
           >
             <span className="tab-number">0{index + 1}</span>
