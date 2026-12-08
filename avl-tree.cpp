@@ -67,13 +67,13 @@ private:
         }
         updateHeight(node);
         int factor = getBalance(node);
-        if (factor > 1) {
+        if (factor > 1) { //ЛЛ и ЛП
             if (getBalance(node->left) < 0) {
                 node->left = rotateLeft(node->left);
             }
             return rotateRight(node);
         }
-        if (factor < -1) {
+        if (factor < -1) { //ПП и ПЛ
             if (getBalance(node->right) > 0) {
                 node->right = rotateRight(node->right);
             }
