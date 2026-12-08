@@ -449,7 +449,7 @@ function App() {
   const [selected, setSelected] = useState<number | null>(null)
   const [zoom, setZoom] = useState(1)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('Select a node or insert a key to explore the tree.')
+  const [message, setMessage] = useState('Select a node to explore the tree.')
   const [backendError, setBackendError] = useState('')
   const [colorEvents, setColorEvents] = useState<ColorEvent[]>([])
 
