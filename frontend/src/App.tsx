@@ -572,7 +572,7 @@ function App() {
       <section className="page-intro">
         <div>
           <div className="eyebrow">树</div>
-          <h1>先生</h1>
+          <h1>蜜雪冰城</h1>
         </div>
       </section>
 
