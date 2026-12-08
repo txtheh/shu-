@@ -18,7 +18,6 @@ private:
         Node* left;
         Node* right;
         Node* parent;
-
         Node(int value, Color color, Node* nil) {
             this->value = value;
             this->color = color;
@@ -27,21 +26,17 @@ private:
             parent = nil;
         }
     };
-
     struct ColorEvent {
         int value;
         Color color;
     };
-
     Node* nil;
     Node* root;
     std::vector<ColorEvent> colorEvents;
-
     void setColor(Node* node, Color color) {
         if (node == nil || node->color == color) {
             return;
         }
-
         node->color = color;
         colorEvents.push_back({node->value, color});
     }
@@ -55,13 +50,10 @@ private:
     void leftRotate(Node* node) {
         Node* rightChild = node->right;
         node->right = rightChild->left;
-
         if (rightChild->left != nil) {
             rightChild->left->parent = node;
         }
-
         rightChild->parent = node->parent;
-
         if (node->parent == nil) {
             root = rightChild;
         } else if (node == node->parent->left) {
@@ -69,7 +61,6 @@ private:
         } else {
             node->parent->right = rightChild;
         }
-
         rightChild->left = node;
         node->parent = rightChild;
     }
@@ -77,13 +68,10 @@ private:
     void rightRotate(Node* node) {
         Node* leftChild = node->left;
         node->left = leftChild->right;
-
         if (leftChild->right != nil) {
             leftChild->right->parent = node;
         }
-
         leftChild->parent = node->parent;
-
         if (node->parent == nil) {
             root = leftChild;
         } else if (node == node->parent->right) {
@@ -91,7 +79,6 @@ private:
         } else {
             node->parent->left = leftChild;
         }
-
         leftChild->right = node;
         node->parent = leftChild;
     }
@@ -100,7 +87,6 @@ private:
         while (node->parent->color == RED) {
             if (node->parent == node->parent->parent->left) {
                 Node* uncle = node->parent->parent->right;
-
                 if (uncle->color == RED) {
                     setColor(node->parent, BLACK);
                     setColor(uncle, BLACK);
@@ -111,14 +97,12 @@ private:
                         node = node->parent;
                         leftRotate(node);
                     }
-
                     setColor(node->parent, BLACK);
                     setColor(node->parent->parent, RED);
                     rightRotate(node->parent->parent);
                 }
             } else {
                 Node* uncle = node->parent->parent->left;
-
                 if (uncle->color == RED) {
                     setColor(node->parent, BLACK);
                     setColor(uncle, BLACK);
@@ -129,7 +113,6 @@ private:
                         node = node->parent;
                         rightRotate(node);
                     }
-
                     setColor(node->parent, BLACK);
                     setColor(node->parent->parent, RED);
                     leftRotate(node->parent->parent);
@@ -142,7 +125,6 @@ private:
 
     Node* findNode(int value) const {
         Node* node = root;
-
         while (node != nil && node->value != value) {
             if (value < node->value) {
                 node = node->left;
@@ -150,7 +132,6 @@ private:
                 node = node->right;
             }
         }
-
         return node;
     }
 
@@ -158,7 +139,6 @@ private:
         while (node->left != nil) {
             node = node->left;
         }
-
         return node;
     }
 
@@ -170,7 +150,6 @@ private:
         } else {
             first->parent->right = second;
         }
-
         second->parent = first->parent;
     }
 
@@ -178,14 +157,12 @@ private:
         while (node != root && node->color == BLACK) {
             if (node == node->parent->left) {
                 Node* sibling = node->parent->right;
-
                 if (sibling->color == RED) {
                     setColor(sibling, BLACK);
                     setColor(node->parent, RED);
                     leftRotate(node->parent);
                     sibling = node->parent->right;
                 }
-
                 if (sibling->left->color == BLACK &&
                     sibling->right->color == BLACK) {
                     if (sibling != nil) {
@@ -199,7 +176,6 @@ private:
                         rightRotate(sibling);
                         sibling = node->parent->right;
                     }
-
                     setColor(sibling, node->parent->color);
                     setColor(node->parent, BLACK);
                     setColor(sibling->right, BLACK);
@@ -208,14 +184,12 @@ private:
                 }
             } else {
                 Node* sibling = node->parent->left;
-
                 if (sibling->color == RED) {
                     setColor(sibling, BLACK);
                     setColor(node->parent, RED);
                     rightRotate(node->parent);
                     sibling = node->parent->left;
                 }
-
                 if (sibling->right->color == BLACK &&
                     sibling->left->color == BLACK) {
                     if (sibling != nil) {
@@ -229,7 +203,6 @@ private:
                         leftRotate(sibling);
                         sibling = node->parent->left;
                     }
-
                     setColor(sibling, node->parent->color);
                     setColor(node->parent, BLACK);
                     setColor(sibling->left, BLACK);
@@ -238,7 +211,6 @@ private:
                 }
             }
         }
-
         setColor(node, BLACK);
     }
 
@@ -246,7 +218,6 @@ private:
         if (node == nil) {
             return;
         }
-
         printInOrder(node->left);
         std::cout << node->value << ' ';
         printInOrder(node->right);
@@ -256,7 +227,6 @@ private:
         if (node == nil) {
             return;
         }
-
         clear(node->left);
         clear(node->right);
         delete node;
@@ -329,15 +299,12 @@ public:
 
     void erase(int value) {
         Node* node = findNode(value);
-
         if (node == nil) {
             return;
         }
-
         Node* moved = node;
         Color originalColor = moved->color;
         Node* child;
-
         if (node->left == nil) {
             child = node->right;
             transplant(node, node->right);
@@ -348,7 +315,6 @@ public:
             moved = findMin(node->right);
             originalColor = moved->color;
             child = moved->right;
-
             if (moved->parent == node) {
                 child->parent = moved;
             } else {
@@ -356,7 +322,6 @@ public:
                 moved->right = node->right;
                 moved->right->parent = moved;
             }
-
             transplant(node, moved);
             moved->left = node->left;
             moved->left->parent = moved;
@@ -364,22 +329,18 @@ public:
         }
 
         delete node;
-
         if (originalColor == BLACK) {
             eraseFixup(child);
         }
-
         if (root != nil) {
             root->parent = nil;
         }
-
         nil->parent = nil;
     }
 
     bool find(int value) const {
         return findNode(value) != nil;
     }
-
     void printInOrder() const {
         printInOrder(root);
         std::cout << '\n';
