@@ -10,7 +10,6 @@ private:
         unsigned int priority;
         Node* left;
         Node* right;
-
         Node(int value, unsigned int priority) {
             this->value = value;
             this->priority = priority;
@@ -18,17 +17,14 @@ private:
             right = nullptr;
         }
     };
-
     Node* root;
     std::mt19937 generator;
-
     void split(Node* node, int value, Node*& left, Node*& right) {
         if (node == nullptr) {
             left = nullptr;
             right = nullptr;
             return;
         }
-
         if (node->value < value) {
             split(node->right, value, node->right, right);
             left = node;
@@ -42,16 +38,13 @@ private:
         if (left == nullptr) {
             return right;
         }
-
         if (right == nullptr) {
             return left;
         }
-
         if (left->priority > right->priority) {
             left->right = merge(left->right, right);
             return left;
         }
-
         right->left = merge(left, right->left);
         return right;
     }
@@ -60,19 +53,16 @@ private:
         if (node == nullptr) {
             return nullptr;
         }
-
         if (value == node->value) {
             Node* temp = merge(node->left, node->right);
             delete node;
             return temp;
         }
-
         if (value < node->value) {
             node->left = erase(node->left, value);
         } else {
             node->right = erase(node->right, value);
         }
-
         return node;
     }
 
@@ -88,7 +78,6 @@ private:
                 node = node->right;
             }
         }
-
         return false;
     }
 
@@ -96,7 +85,6 @@ private:
         if (node == nullptr) {
             return;
         }
-
         printInOrder(node->left);
         std::cout << node->value << ' ';
         printInOrder(node->right);
@@ -106,7 +94,6 @@ private:
         if (node == nullptr) {
             return;
         }
-
         clear(node->left);
         clear(node->right);
         delete node;
@@ -117,7 +104,6 @@ private:
             output << "null";
             return;
         }
-
         output << "{\"value\":" << node->value << ",\"priority\":" << node->priority << ",\"left\":";
         serialize(node->left, output);
         output << ",\"right\":";
