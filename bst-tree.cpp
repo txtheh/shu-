@@ -8,27 +8,25 @@ private:
         int value;
         Node* left;
         Node* right;
-
-        Node(int value) {
-            this->value = value;
+        Node(int v) {
+            value = v;
             left = nullptr;
             right = nullptr;
         }
     };
-
-    Node* root;
-
+    Node* root = nullptr;
+public:
     Node* insert(Node* node, int value) {
         if (node == nullptr) {
             return new Node(value);
         }
-
         if (value < node->value) {
             node->left = insert(node->left, value);
         } else if (value > node->value) {
             node->right = insert(node->right, value);
+        } else if (value == node->value) {
+            return node;
         }
-
         return node;
     }
 
@@ -36,7 +34,6 @@ private:
         while (node->left != nullptr) {
             node = node->left;
         }
-
         return node;
     }
 
@@ -44,7 +41,6 @@ private:
         if (node == nullptr) {
             return nullptr;
         }
-
         if (value < node->value) {
             node->left = erase(node->left, value);
         } else if (value > node->value) {
@@ -55,34 +51,28 @@ private:
                 delete node;
                 return temp;
             }
-
             if (node->right == nullptr) {
                 Node* temp = node->left;
                 delete node;
                 return temp;
             }
-
             Node* temp = findMin(node->right);
             node->value = temp->value;
             node->right = erase(node->right, temp->value);
         }
-
         return node;
     }
 
-    bool find(Node* node, int value) const {
+    bool find(Node* node, int value){
         if (node == nullptr) {
             return false;
         }
-
         if (value == node->value) {
             return true;
         }
-
         if (value < node->value) {
             return find(node->left, value);
         }
-
         return find(node->right, value);
     }
 
@@ -90,7 +80,6 @@ private:
         if (node == nullptr) {
             return;
         }
-
         printInOrder(node->left);
         std::cout << node->value << ' ';
         printInOrder(node->right);
@@ -139,7 +128,7 @@ public:
         root = erase(root, value);
     }
 
-    bool find(int value) const {
+    bool find(int value){
         return find(root, value);
     }
 
