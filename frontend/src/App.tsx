@@ -539,8 +539,8 @@ function App() {
 
   const addRandom = async () => {
     const amount = Number(randomCount)
-    if (!Number.isInteger(amount) || amount < 1 || amount > 1500) {
-      setMessage('Choose a number between 1 and 1,500.')
+    if (!Number.isInteger(amount) || amount < 1 || amount > 10000) {
+      setMessage('Choose a number between 1 and 10,000.')
       return
     }
     const used = new Set(values)
@@ -653,7 +653,7 @@ function App() {
           <section className="operation-section">
             <label htmlFor="random-count">RANDOM INSERTION</label>
             <div className="random-row">
-              <input id="random-count" type="number" min="1" max="1500" value={randomCount} disabled={busy} onChange={event => setRandomCount(event.target.value)} />
+              <input id="random-count" type="number" min="1" max="10000" value={randomCount} disabled={busy} onChange={event => setRandomCount(event.target.value)} />
               <button className="secondary-button" disabled={busy || !engineState} onClick={() => void addRandom()}>Generate</button>
             </div>
           </section>
