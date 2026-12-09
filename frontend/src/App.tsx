@@ -560,7 +560,7 @@ function App() {
   }
 
   const changeZoom = (value: number) => {
-    setZoom(Math.min(2.5, Math.max(0.4, Number(value.toFixed(2)))))
+    setZoom(Math.min(2.5, Math.max(0.1, Number(value.toFixed(2)))))
   }
 
   const handleWheel = (direction: number) => {
@@ -677,7 +677,7 @@ function App() {
             <div className="visual-card-header">
               <div><h3>Tree visualization</h3></div>
               <div className="zoom-controls">
-                <button disabled={zoom <= 0.4} onClick={() => changeZoom(zoom - 0.1)} aria-label="Zoom out">−</button>
+                <button disabled={zoom <= 0.1} onClick={() => changeZoom(zoom - 0.1)} aria-label="Zoom out">−</button>
                 <span>{Math.round(zoom * 100)}%</span>
                 <button disabled={zoom >= 2.5} onClick={() => changeZoom(zoom + 0.1)} aria-label="Zoom in">+</button>
                 <button className="zoom-reset" onClick={() => changeZoom(1)}>Reset</button>
