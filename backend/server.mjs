@@ -93,7 +93,7 @@ async function readBody(request) {
   for await (const chunk of request) {
     body += chunk.toString()
 
-    if (body.length > 20000) {
+    if (body.length > 200000) {
       throw new Error('Request body is too large')
     }
   }
@@ -126,9 +126,9 @@ const server = createServer(async (request, response) => {
 
         command = `INSERT ${tree} ${body.value}`
       } else if (body.action === 'insertBatch') {
-        if (!Array.isArray(body.values) || body.values.length > 1500 ||
+        if (!Array.isArray(body.values) || body.values.length > 10000 ||
             body.values.some(value => !Number.isInteger(value) || value < 0 || value > 10000)) {
-          sendJson(response, 400, { error: 'Provide up to 1,500 integer keys from 0 to 10,000.' })
+          sendJson(response, 400, { error: 'Provide up to 10,000 integer keys from 0 to 10,000.' })
           return
         }
 
