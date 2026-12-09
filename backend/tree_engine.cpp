@@ -135,6 +135,8 @@ int main() {
                 int value;
                 if (input >> value) insertValue(tree, value);
             }
+
+            if (count > 100) rbTree.takeColorEventsJSON();
         } else if (action == "ERASE") {
             std::string treeName;
             int value;
